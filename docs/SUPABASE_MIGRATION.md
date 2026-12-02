@@ -35,8 +35,15 @@ Roll back one step: `alembic downgrade -1` (or `alembic downgrade 5b_fix_audit_l
 Starting the API also runs `alembic upgrade head` through `init_db`.
 
 ## Option B: paste SQL in the Supabase SQL editor
-Run these files from `backend/migrations_sql/` **in order**. Each runs in one transaction and aborts without changing
-anything if it was already applied or the DB is not at the expected revision.
+There is also a **combined file** that runs everything above in the right order in one shot — you don't need the
+individual files for that:
+
+- `backend/migrations_sql/APPLY_ALL_supabase.sql` — paste as-is (keep line breaks intact).
+- `backend/migrations_sql/APPLY_ALL_supabase_oneline_safe.sql` — same content but uses `/* */` block comments instead
+  of `--` line comments, so it still works if the text gets flattened into a single line.
+
+Just run one of them. Alternatively, run the individual files from `backend/migrations_sql/` **in order**. Each runs in one
+transaction and aborts without changing anything if it was already applied or the DB is not at the expected revision.
 1. `6a_add_a2a_tables.sql`
 2. `6b_add_llm_keys_prefs_usage.sql`
 3. `6c_align_schema_with_models.sql`
