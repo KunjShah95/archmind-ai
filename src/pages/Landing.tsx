@@ -379,6 +379,7 @@ function AgentsSection() {
           <SectionHead
             eyebrow="The intelligence layer"
             className="mb-14"
+            centered
             aside="Each agent is a domain expert. They run in parallel, debate findings, and synthesize a single actionable report."
           >
             Seven agents.{" "}
@@ -458,7 +459,7 @@ function HowItWorks() {
     <section id="workflow" ref={ref} className="border-t border-border bg-muted/40">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="How it works" className="mb-14">
+          <SectionHead eyebrow="How it works" className="mb-14" centered>
             From diagram to insight.<br />Three steps.
           </SectionHead>
         </motion.div>
@@ -518,7 +519,7 @@ function FeaturesSection() {
     <section id="features" ref={ref} className="border-t border-border bg-background">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="Built for production">
+          <SectionHead eyebrow="Built for production" centered>
             Everything you need to ship better systems.
           </SectionHead>
         </motion.div>
@@ -592,7 +593,7 @@ function Testimonials() {
           maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
         }}
       >
-        <div className="flex w-max gap-4 animate-marquee" style={{ animationDuration: "60s" }}>
+        <div className="flex w-max gap-4 justify-center animate-marquee" style={{ animationDuration: "60s" }}>
           {loop.map((t, i) => (
             <figure
               key={i}
@@ -634,7 +635,7 @@ function FAQ() {
     <section id="faq" ref={ref} className="border-t border-border bg-background">
       <div className="max-w-3xl mx-auto px-4 md:px-8 py-28">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="FAQ">Questions? Answered.</SectionHead>
+          <SectionHead eyebrow="FAQ" centered>Questions? Answered.</SectionHead>
         </motion.div>
 
         <div className="rounded-2xl overflow-hidden border border-border bg-card divide-y divide-border">
@@ -677,8 +678,7 @@ function FinalCTA() {
       <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-32">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
           <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.05 }}>
-            Your next architecture review takes{" "}
-            <span className="gradient-text">3 minutes.</span>
+            Your next architecture review takes <span className="gradient-text">3 minutes.</span>
           </h2>
           <p className="mt-6 text-base leading-relaxed max-w-md text-muted-foreground">
             Stop scheduling design reviews. Get an honest, exhaustive opinion the moment you save the diagram.
