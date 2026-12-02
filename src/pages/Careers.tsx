@@ -39,7 +39,7 @@ const OPEN_ROLES = [
 
 export default function Careers() {
   return (
-    <div className="min-h-screen bg-background" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="min-h-screen bg-background" style={{ fontFamily: "'Inter', sans-serif" }}>
       <SeoMeta
         title="Careers at ArchMind AI – Join the Team"
         description="Help engineers ship better systems. We're hiring remote engineers, AI/ML specialists, and developer advocates."
@@ -58,8 +58,8 @@ export default function Careers() {
               target="_blank"
               rel="noreferrer"
               className="rounded-md px-4 py-2 text-sm font-semibold text-white"
-              style={{ background: "hsl(16 76% 52%)", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
-              onMouseEnter={(e) => { const el = e.currentTarget as HTMLAnchorElement; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.4)"; }}
+              style={{ background: "hsl(var(--primary))", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
+              onMouseEnter={(e) => { const el = e.currentTarget as HTMLAnchorElement; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.4)"; }}
               onMouseLeave={(e) => { const el = e.currentTarget as HTMLAnchorElement; el.style.transform = ""; el.style.boxShadow = ""; }}
             >
               Apply now
@@ -69,17 +69,19 @@ export default function Careers() {
       </header>
 
       {/* Hero */}
-      <section style={{ background: "hsl(222 62% 11%)", color: "hsl(220 18% 94%)", backgroundImage: "radial-gradient(hsl(220 30% 35% / 0.35) 1px, transparent 1px)", backgroundSize: "28px 28px" }}>
-        <div className="container px-4 py-24 md:py-32 max-w-4xl">
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="pointer-events-none absolute inset-0 grid-bg" />
+        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-64 w-[700px] max-w-full glow-spot opacity-40" />
+        <div className="container relative px-4 py-24 md:py-32 max-w-4xl">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="text-xs font-bold uppercase tracking-widest mb-6" style={{ color: "hsl(16 76% 60%)" }}>
+            <div className="text-xs font-bold uppercase tracking-widest mb-6" style={{ color: "hsl(var(--primary))" }}>
               Careers at ArchMind
             </div>
-            <h1 className="font-display font-semibold tracking-tight mb-6" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)", lineHeight: 1.08, color: "hsl(220 18% 96%)" }}>
+            <h1 className="font-display font-bold tracking-tight mb-6" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)", lineHeight: 1.08, color: "hsl(var(--foreground))" }}>
               Help engineers ship{" "}
-              <span style={{ color: "hsl(16 76% 60%)", fontStyle: "italic" }}>better systems.</span>
+              <span className="gradient-text">better systems.</span>
             </h1>
-            <p className="text-lg leading-relaxed max-w-2xl" style={{ color: "hsl(220 14% 64%)" }}>
+            <p className="text-lg leading-relaxed max-w-2xl" style={{ color: "hsl(var(--muted-foreground))" }}>
               We're a small team building tooling for the engineers who build everything else.
               If that sounds like meaningful work to you, we'd love to talk.
             </p>
@@ -134,7 +136,7 @@ export default function Careers() {
                       <h3 className="font-semibold">{role.title}</h3>
                       <span
                         className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded"
-                        style={{ background: "hsl(16 76% 52% / 0.1)", color: "hsl(16 76% 44%)" }}
+                        style={{ background: "hsl(var(--primary) / 0.1)", color: "hsl(var(--primary))" }}
                       >
                         {role.team}
                       </span>
@@ -150,7 +152,7 @@ export default function Careers() {
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold shrink-0 transition-all"
-                    style={{ background: "hsl(222 62% 11%)", color: "white", transition: "transform 0.15s ease" }}
+                    style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))", transition: "transform 0.15s ease" }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.transform = "translateY(-1px)"; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.transform = ""; }}
                   >
@@ -172,7 +174,7 @@ export default function Careers() {
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-sm font-semibold transition-colors"
-              style={{ color: "hsl(16 76% 52%)" }}
+              style={{ color: "hsl(var(--primary))" }}
             >
               <Github className="h-4 w-4" /> Introduce yourself on GitHub Discussions
             </a>
@@ -181,7 +183,7 @@ export default function Careers() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-muted" style={{ borderTop: "1px solid hsl(var(--border))" }}>
+      <footer className="bg-background" style={{ borderTop: "1px solid hsl(var(--border))" }}>
         <div className="container px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Logo />
           <div className="flex items-center gap-5 text-xs text-muted-foreground">

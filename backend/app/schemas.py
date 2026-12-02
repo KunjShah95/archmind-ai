@@ -187,6 +187,7 @@ class ChaosRequest(BaseModel):
 
 class DebateRequest(BaseModel):
     topic: str
+    agents: list[str] | None = None
 
 
 # ── Phase 4: Pair Architect ──
@@ -253,3 +254,77 @@ class GithubImportRequest(BaseModel):
 
 
 
+
+
+# ── A2A (agent-to-agent) / A2C (agent-to-client) / incremental re-analysis ──
+
+class A2ARunRequest(BaseModel):
+    rounds: int | None = Field(default=None, ge=1, le=5)
+    topic: str | None = Field(default=None, max_length=500)
+
+
+class A2AAnswerRequest(BaseModel):
+    question_id: str = Field(min_length=1, max_length=64)
+    answer: str = Field(min_length=1, max_length=2000)
+
+
+class A2AMessageOut(BaseModel):
+    id: str
+    seq: int
+    round: int
+    sender: str
+    recipient: str
+    type: str
+    content: str
+    node_ids: list[str] = []
+    score_delta: dict[str, int] | None = None
+    created_at: datetime
+
+
+class A2AQuestionOut(BaseModel):
+    id: str
+    agent: str
+    question: str
+    node_ids: list[str] = []
+    answered: bool
+    answer: str | None = None
+
+
+class A2ATensionOut(BaseModel):
+    between: list[str]
+    topic: str
+    resolution: str
+
+
+class A2AVerdictOut(BaseModel):
+    summary: str
+    final_score: int
+    agreements: list[str] = []
+    tensions: list[A2ATensionOut] = []
+
+
+class A2ASessionOut(BaseModel):
+    id: str
+    analysis_id: str
+    status: str  # 'running' | 'waiting_user' | 'complete'
+    rounds: int
+    messages: list[A2AMessageOut]
+    questions: list[A2AQuestionOut]
+    verdict: A2AVerdictOut | None = None
+    score_deltas: dict[str, int]
+    base_scores: dict[str, int]
+    final_scores: dict[str, int]
+    created_at: datetime
+
+
+class ReanalyzeRequest(BaseModel):
+    nodes: list[dict[str, Any]] = Field(max_length=200)
+    edges: list[dict[str, Any]] = Field(max_length=500)
+    changed_node_ids: list[str] = Field(default_factory=list, max_length=200)
+
+
+class ReanalyzeResponse(BaseModel):
+    agents_rerun: list[str]
+    previous_scores: dict[str, int]
+    scores: dict[str, int]
+    findings: list[FindingOut]

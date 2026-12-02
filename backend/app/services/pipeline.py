@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models import Analysis, Finding, Profile, Workspace, WorkspaceMember
-from app.services.agents import run_agents, AgentFinding
+from app.services.agents import AGENT_KEYS, AGENT_NAMES, run_agents, AgentFinding
 from app.services.diagram import build_diagram, detect_diagram_type
 from app.services.mediator import run_mediator
 from app.services.llm import llm_vision_extract_graph
@@ -24,12 +24,7 @@ PIPELINE_STEPS = [
     "Parsing diagram",
     "Detecting components",
     "Building dependency graph",
-    "Running Scalability Agent",
-    "Running Reliability Agent",
-    "Running Security Agent",
-    "Running Cost Agent",
-    "Running DevOps Agent",
-    "Running Database Agent",
+    *[f"Running {AGENT_NAMES[key]}" for key in AGENT_KEYS],
     "Generating final report",
 ]
 

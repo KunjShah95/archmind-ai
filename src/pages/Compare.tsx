@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/PageHeader";
 import { AGENTS, AgentKey, scoreColor } from "@/lib/types";
@@ -23,7 +24,7 @@ export default function Compare() {
   const B = ready.find((x) => x.id === idB);
 
   if (isLoading) {
-    return <div className="p-8 text-center text-muted-foreground">Loading…</div>;
+    return <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-96 w-full rounded-2xl" /></div>;
   }
 
   if (ready.length < 2) {
@@ -45,7 +46,7 @@ export default function Compare() {
       />
 
       {idA === idB && (
-        <p className="mb-4 text-sm text-amber-500">Select two different analyses for a meaningful comparison.</p>
+        <p className="mb-4 text-sm text-amber-600 dark:text-amber-500">Select two different analyses for a meaningful comparison.</p>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3 mb-6">
@@ -55,8 +56,8 @@ export default function Compare() {
         <Picker value={idB!} onChange={(v) => { setB(v); if (v === idA) toast.message("Choose a different analysis for compare side"); }} options={ready} label="Compare" />
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="grid grid-cols-1 sm:grid-cols-3 px-5 py-4 border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 px-5 py-4 border-b border-border font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
           <div>Dimension</div>
           <div className="text-center truncate">{A.name}</div>
           <div className="text-center truncate">{B.name}</div>
@@ -93,8 +94,8 @@ function Picker({ value, onChange, options, label }: {
   options: Awaited<ReturnType<typeof api.listAnalyses>>; label: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2 truncate">{label}</div>
+    <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground mb-2 truncate">{label}</div>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>

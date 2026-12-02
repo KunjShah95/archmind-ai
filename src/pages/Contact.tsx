@@ -45,20 +45,19 @@ export default function Contact() {
             href={c.href}
             target="_blank"
             rel="noreferrer"
-            className="group rounded-lg bg-card p-5 transition-all hover-lift"
+            className="group rounded-2xl bg-card p-5 transition-all hover-lift"
             style={{ border: "1px solid hsl(var(--border))", boxShadow: "var(--shadow-card)" }}
           >
             <div className="flex items-start gap-4">
               <div
-                className="h-10 w-10 shrink-0 rounded-lg grid place-items-center"
-                style={{ background: "hsl(222 62% 11%)" }}
+                className="h-10 w-10 shrink-0 rounded-lg grid place-items-center border border-primary/25 bg-primary/10"
               >
-                <c.icon className="h-5 w-5 text-white" />
+                <c.icon className="h-5 w-5 text-primary" />
               </div>
               <div className="min-w-0">
                 <div className="font-semibold">{c.title}</div>
                 <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
-                <div className="mt-2 text-sm font-medium" style={{ color: "hsl(16 76% 52%)" }}>{c.cta} →</div>
+                <div className="mt-2 text-sm font-medium" style={{ color: "hsl(var(--primary))" }}>{c.cta} →</div>
               </div>
             </div>
           </a>

@@ -26,8 +26,8 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const ROLE_META: Record<string, { label: string; color: string; icon: typeof Crown }> = {
-  owner: { label: "Owner", color: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10", icon: Crown },
-  editor: { label: "Editor", color: "text-blue-400 border-blue-400/30 bg-blue-400/10", icon: Edit2 },
+  owner: { label: "Owner", color: "text-yellow-600 dark:text-yellow-400 border-yellow-400/30 bg-yellow-400/10", icon: Crown },
+  editor: { label: "Editor", color: "text-blue-600 dark:text-blue-400 border-blue-400/30 bg-blue-400/10", icon: Edit2 },
   viewer: { label: "Viewer", color: "text-muted-foreground border-border bg-muted/40", icon: Shield },
 };
 
@@ -118,9 +118,8 @@ export default function WorkspaceDetail() {
               <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
                 <DialogTrigger asChild>
                   <button
-                    className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-                    style={{ background: "hsl(16 76% 52%)" }}
-                    onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+                    className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all"
+                    onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
                   >
                     <Plus className="h-3.5 w-3.5" /> Invite member
@@ -168,7 +167,7 @@ export default function WorkspaceDetail() {
         />
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -189,7 +188,7 @@ export default function WorkspaceDetail() {
               return (
                 <div key={m.id} className="flex items-center gap-4 p-4">
                   <Avatar className="h-9 w-9 shrink-0">
-                    <AvatarFallback className="text-xs font-bold text-white" style={{ background: "hsl(16 76% 52%)" }}>
+                    <AvatarFallback className="text-xs font-bold text-white" style={{ background: "hsl(var(--primary))" }}>
                       {(m.full_name || m.email).slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>

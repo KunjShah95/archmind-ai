@@ -13,7 +13,7 @@ import app.models  # noqa: F401
 _LLM_ENV_VARS = [
     "LLM_PROVIDER_ORDER", "OLLAMA_BASE_URL", "GROQ_API_KEY", "NVIDIA_API_KEY",
     "OPENROUTER_API_KEY", "GEMINI_API_KEY", "HF_API_KEY",
-    "OPENAI_API_KEY", "OPENAI_BASE_URL",
+    "OPENAI_API_KEY", "OPENAI_BASE_URL", "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL",
 ]
 
 
@@ -27,6 +27,10 @@ def _no_live_llm(monkeypatch):
     """
     for var in _LLM_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
+    # Key validation does a live provider call; never touch the network in tests.
+    from app.services import llm as _llm
+    monkeypatch.setattr(_llm, "validate_key",
+                        lambda *a, **k: {"status": "ok", "latency_ms": 1, "error": None})
 
 
 @pytest.fixture

@@ -20,6 +20,8 @@ backend/archmind.db
 backend/uploads/
 __pycache__/
 *.pyc
+.coverage
+.coverage.*
 .venv/
 
 # Build artifacts

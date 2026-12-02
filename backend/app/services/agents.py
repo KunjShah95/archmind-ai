@@ -375,7 +375,7 @@ def chat_response(
     )
     prompt = "\n\n".join(context_parts) + f"\n\nUser question: {message}\n\nAnswer helpfully with specific details from this architecture."
 
-    llm_reply = llm_complete(system, prompt)
+    llm_reply = llm_complete(system, prompt, task="chat", graph=(len(nodes or []), len(edges or [])))
     if llm_reply:
         return llm_reply.strip()
 

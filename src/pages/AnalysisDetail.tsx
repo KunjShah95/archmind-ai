@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import {
   Download, Share2, Sparkles, Send, ArrowLeft, Loader2, Scale, Flame, Slack,
   TrendingUp, ShieldCheck, HeartPulse, Gauge, DollarSign, Wrench, Activity,
-  HelpCircle,
+  HelpCircle, MessagesSquare,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScoreRing } from "@/components/ScoreRing";
+import { LlmCostChip } from "@/components/llm/LlmCostChip";
 import { MediatorReport } from "@/components/MediatorReport";
 import { AGENTS, AgentKey, Severity, SEVERITY_META, overallScore, scoreColor } from "@/lib/types";
 import { getSlackWebhook } from "@/lib/integrations";
@@ -21,6 +22,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { ArchMap } from "@/components/map/ArchMap";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
@@ -80,12 +82,19 @@ export default function AnalysisDetail() {
   // null = "no user choice yet" → defaults to ON when any finding maps to a node.
   const [heatmapOverride, setHeatmapOverride] = useState<boolean | null>(null);
   const [sendingSlack, setSendingSlack] = useState(false);
+  const [viewMode, setViewMode] = useState<"diagram" | "map">("diagram");
 
   const { data: analysis, isLoading, error, refetch } = useQuery({
     queryKey: ["analysis", id],
     queryFn: () => api.getAnalysis(id!),
     enabled: Boolean(id),
     refetchInterval: (q) => (q.state.data?.status === "analyzing" || q.state.data?.status === "queued" ? 2000 : false),
+  });
+
+  const { data: a2aSession } = useQuery({
+    queryKey: ["a2a", id],
+    queryFn: () => api.latestA2A(id!),
+    enabled: Boolean(id) && viewMode === "map",
   });
 
   const findings = useMemo(() => {
@@ -222,6 +231,7 @@ export default function AnalysisDetail() {
             <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight">{analysis.name}</h1>
             {analysis.diagram_type && <Badge variant="outline" className="font-normal">{analysis.diagram_type}</Badge>}
             <Badge className={statusClass}>{STATUS_LABEL[analysis.status] ?? analysis.status}</Badge>
+            <LlmCostChip analysisId={analysis.id} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {analysis.workspace} · {analysis.author} · {new Date(analysis.uploaded_at).toLocaleString()}
@@ -279,6 +289,9 @@ export default function AnalysisDetail() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button asChild variant="outline" size="sm" className="border-primary/40 text-primary hover:text-primary">
+            <Link to={`/analyses/${analysis.id}/agents-room`}><MessagesSquare className="h-3.5 w-3.5 mr-1.5" /> Agent Room</Link>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link to={`/analyses/${analysis.id}/report`}><Sparkles className="h-3.5 w-3.5 mr-1.5" /> Report</Link>
           </Button>
@@ -299,7 +312,7 @@ export default function AnalysisDetail() {
           </Button>
           <button
             className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-white transition-all"
-            style={{ background: "hsl(16 76% 52%)", transition: "transform 0.15s ease" }}
+            style={{ background: "hsl(var(--primary))", transition: "transform 0.15s ease" }}
             onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = ""; }}
             onClick={() => refetch()}
@@ -348,13 +361,42 @@ export default function AnalysisDetail() {
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 lg:col-span-8 rounded-xl border border-border bg-card overflow-hidden">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-            <div className="text-sm font-medium">Interactive viewer</div>
+            <div className="flex items-center gap-2">
+              <div className="text-sm font-medium">Interactive viewer</div>
+              <div className="inline-flex rounded-md border border-border bg-background/50 p-0.5" role="group" aria-label="Viewer mode">
+                {(["diagram", "map"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={viewMode === m}
+                    onClick={() => setViewMode(m)}
+                    className={cn(
+                      "rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-colors",
+                      viewMode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {m === "map" ? "Map (editable)" : "Diagram"}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="text-xs text-muted-foreground">
-              {selectedNode ? (
+              {viewMode === "map" ? "Click a node for findings & blast radius" : selectedNode ? (
                 <button type="button" className="text-primary hover:underline" onClick={() => setSelectedNode(null)}>Clear node filter</button>
               ) : "Click a node to filter findings"}
             </div>
           </div>
+          {viewMode === "map" ? (
+            <ArchMap
+              analysisId={analysis.id}
+              nodes={analysis.diagram_nodes}
+              edges={analysis.diagram_edges}
+              findings={analysis.findings}
+              messages={a2aSession?.messages ?? []}
+              className="rounded-none border-0"
+              heightClass="h-[520px]"
+            />
+          ) : (
           <div className="relative h-[520px]">
             {heatmapOn && nodes.length > 0 && (
               <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-1 sm:gap-3 rounded-lg border border-border bg-card/90 backdrop-blur px-1.5 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-[11px] text-muted-foreground">
@@ -381,6 +423,7 @@ export default function AnalysisDetail() {
               <div className="h-full grid place-items-center text-sm text-muted-foreground">Diagram will appear when analysis completes</div>
             )}
           </div>
+          )}
         </div>
 
         <div className="col-span-12 lg:col-span-4 rounded-xl border border-border bg-card overflow-hidden flex flex-col min-h-[520px]">
@@ -596,7 +639,7 @@ function ChatPanel({ analysisId, enabled }: { analysisId: string; enabled: boole
           onClick={send}
           disabled={!enabled || sendMutation.isPending}
           className="h-9 w-9 shrink-0 rounded-md grid place-items-center text-white disabled:opacity-50 transition-all"
-          style={{ background: "hsl(16 76% 52%)" }}
+          style={{ background: "hsl(var(--primary))" }}
           onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = ""; }}
         >

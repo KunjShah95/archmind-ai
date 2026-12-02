@@ -24,10 +24,10 @@ export default function Billing() {
       />
 
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 rounded-xl border border-border bg-card p-6">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground">Current plan</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Current plan</div>
               <div className="mt-1 font-display text-2xl font-semibold capitalize">{plan}</div>
             </div>
             <Badge className="bg-success/10 text-success border-success/20 hover:bg-success/10">Active</Badge>
@@ -49,12 +49,12 @@ export default function Billing() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Payment method</div>
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Payment method</div>
           {isPaid ? (
             <>
               <div className="mt-3 rounded-md border border-border p-3 flex items-center gap-3">
-                <div className="h-7 w-10 rounded bg-gradient-to-br from-slate-700 to-slate-900 grid place-items-center text-[10px] font-bold text-white">VISA</div>
+                <div className="h-7 w-10 rounded bg-gradient-to-br from-muted to-secondary grid place-items-center text-[10px] font-bold text-foreground">VISA</div>
                 <div className="text-sm">•••• 4242</div>
               </div>
               <Button variant="outline" size="sm" className="mt-3 w-full">Update card</Button>
@@ -66,7 +66,7 @@ export default function Billing() {
       </div>
 
       {isPaid && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="px-5 py-4 border-b border-border">
             <h3 className="font-display font-semibold">Invoices</h3>
             <p className="text-xs text-muted-foreground">Download past receipts.</p>
@@ -90,7 +90,7 @@ export default function Billing() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-muted/40 p-3">
-      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
       <div className="mt-1 font-display text-lg font-semibold">{value}</div>
     </div>
   );

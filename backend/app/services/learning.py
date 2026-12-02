@@ -247,7 +247,7 @@ def explain_component_llm(
         f"4. 5 best practices\n"
         f"5. 4 common mistakes beginners make"
     )
-    result = llm_complete(_LEARN_SYSTEM, prompt)
+    result = llm_complete(_LEARN_SYSTEM, prompt, task="learning")
     if not result:
         return None
     return _extract_json(result)

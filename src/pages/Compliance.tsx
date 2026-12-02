@@ -59,9 +59,9 @@ export default function Compliance() {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-emerald-400";
-    if (score >= 60) return "text-yellow-400";
-    return "text-red-400";
+    if (score >= 80) return "text-emerald-600 dark:text-emerald-400";
+    if (score >= 60) return "text-yellow-600 dark:text-yellow-400";
+    return "text-red-600 dark:text-red-400";
   };
 
   const getScoreProgressBg = (score: number) => {
@@ -78,7 +78,7 @@ export default function Compliance() {
       />
 
       {/* Select Architecture */}
-      <div className="rounded-xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
         <div className="flex-1 space-y-2">
           <Label className="text-sm font-medium">Select Target Architecture</Label>
           <select
@@ -101,7 +101,7 @@ export default function Compliance() {
           size="lg"
           onClick={handleRunAudit}
           disabled={!selectedId || complianceMutation.isPending}
-          className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+          className="btn-glow text-white border-0"
         >
           {complianceMutation.isPending ? (
             <>
@@ -156,7 +156,7 @@ export default function Compliance() {
 
           {/* Framework Gap Report Details */}
           <div className="md:col-span-2 space-y-6">
-            <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm">
               <div className="flex items-center gap-2 border-b border-border pb-3">
                 <ShieldCheck className="h-5 w-5 text-primary" />
                 <h3 className="font-display font-semibold text-base">
@@ -166,7 +166,7 @@ export default function Compliance() {
 
               {complianceData.readiness[activeTab]?.gaps.length > 0 ? (
                 <div className="space-y-3">
-                  <span className="text-xs font-bold text-red-400 flex items-center gap-1.5 uppercase">
+                  <span className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5 uppercase">
                     <AlertTriangle className="h-4 w-4" />
                     Missing Security Controls
                   </span>
@@ -176,14 +176,14 @@ export default function Compliance() {
                         key={i}
                         className="flex items-start gap-2.5 p-3 rounded-lg border border-red-500/15 bg-red-500/5 text-xs text-muted-foreground"
                       >
-                        <Lock className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
+                        <Lock className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                         <span>{gap}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-xs">
+                <div className="flex items-center gap-2 p-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs">
                   <CheckCircle className="h-4 w-4" />
                   All reviewed controls satisfy this compliance checklist!
                 </div>
@@ -191,7 +191,7 @@ export default function Compliance() {
             </div>
 
             {/* General Action Plan */}
-            <div className="rounded-xl border border-border bg-card p-5 space-y-3 shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-3 shadow-sm">
               <h4 className="font-display font-semibold text-sm flex items-center gap-1.5">
                 <FileText className="h-4.5 w-4.5 text-primary" />
                 Compliance Hardening Checklist

@@ -100,7 +100,7 @@ def redesign_llm(
     labels = list(node_labels(nodes).values())
     edge_desc = _edge_descriptions(nodes, edges)
     prompt = _redesign_prompt(labels, edge_desc, strategy)
-    result = llm_complete(_REDESIGN_SYSTEM, prompt)
+    result = llm_complete(_REDESIGN_SYSTEM, prompt, task="redesign", graph=(len(nodes), len(edges)))
     if not result:
         return None
     data = _extract_json(result)

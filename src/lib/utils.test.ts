@@ -7,7 +7,8 @@ describe("cn", () => {
   });
 
   it("drops falsy conditional classes", () => {
-    expect(cn("a", false && "b", null, undefined, "c")).toBe("a c");
+    const conditional = (show: boolean) => show && "b";
+    expect(cn("a", conditional(false), null, undefined, "c")).toBe("a c");
   });
 
   it("merges conflicting tailwind utilities, last wins", () => {

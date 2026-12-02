@@ -1,0 +1,6 @@
+# Pin the rule set so a `pip install ruff` upgrade cannot silently enable new
+# rules and break CI on an unrelated commit.
+target-version = "py312"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

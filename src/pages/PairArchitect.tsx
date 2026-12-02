@@ -95,7 +95,7 @@ export default function PairArchitect() {
 
       <div className="grid lg:grid-cols-2 gap-6 flex-1 min-h-0">
         {/* Left Panel: Chat Dialogue */}
-        <div className="rounded-xl border border-border bg-card flex flex-col h-full overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card flex flex-col h-full overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-muted/20 flex items-center gap-2">
             <MessageSquare className="h-4.5 w-4.5 text-primary" />
             <span className="text-sm font-semibold text-foreground">Interactive Session</span>
@@ -158,7 +158,7 @@ export default function PairArchitect() {
             <Button
               onClick={() => handleSendMessage(input)}
               disabled={!input.trim() || pairMutation.isPending}
-              className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+              className="btn-glow text-white border-0"
             >
               {pairMutation.isPending ? (
                 <Loader2 className="h-4.5 w-4.5 animate-spin" />
@@ -170,7 +170,7 @@ export default function PairArchitect() {
         </div>
 
         {/* Right Panel: Live Blueprint Chart Code */}
-        <div className="rounded-xl border border-border bg-card flex flex-col h-full overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card flex flex-col h-full overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-muted/20 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4.5 w-4.5 text-primary" />
@@ -182,7 +182,7 @@ export default function PairArchitect() {
               onClick={handleCopy}
               className="h-8 gap-1.5"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>

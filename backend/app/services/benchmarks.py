@@ -68,7 +68,7 @@ def benchmark_architecture_llm(nodes: List[dict], edges: List[dict]) -> Dict[str
         for e in edges
     ]
     prompt = _build_benchmark_prompt(list(labels.values()), connections)
-    result = llm_complete(_BENCHMARK_SYSTEM, prompt)
+    result = llm_complete(_BENCHMARK_SYSTEM, prompt, task="benchmark")
     if not result:
         return None
     return _extract_json(result)

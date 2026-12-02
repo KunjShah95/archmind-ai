@@ -68,29 +68,26 @@ export function AuthShell({ title, subtitle, cta, footer, alt, mode = "login" }:
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <div
-        className="hidden lg:flex flex-col border-r overflow-hidden dark"
-        style={{
-          background: "hsl(222 62% 11%)",
-          backgroundImage: "radial-gradient(hsl(220 30% 35% / 0.35) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      >
+      <div className="hidden lg:flex flex-col border-r border-border overflow-hidden relative bg-background">
+        <div className="absolute inset-0 grid-bg" />
+        <div className="absolute pointer-events-none glow-spot -top-40 left-1/2 -translate-x-1/2 w-[640px] h-[420px]" />
         <div className="relative p-10 flex flex-col h-full">
           <Logo />
           <div className="mt-auto max-w-md">
-            <blockquote
-              className="font-display leading-snug text-foreground italic"
-              style={{ fontSize: "1.4rem" }}
-            >
+            <div className="flex gap-3 mb-8">
+              {[["4 min", "avg. review"], ["7", "expert agents"], ["94%", "findings acted on"]].map(([v, l]) => (
+                <div key={l} className="flex-1 rounded-2xl border border-border bg-foreground/[0.03] px-4 py-3">
+                  <div className="text-xl font-bold tracking-tight gradient-text">{v}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{l}</div>
+                </div>
+              ))}
+            </div>
+            <blockquote className="leading-snug text-foreground text-[1.35rem] font-medium tracking-tight">
               "We replaced a 90-minute design review with a 4-minute ArchMind run.
               The agents catch things our staff engineers miss."
             </blockquote>
             <div className="mt-6 flex items-center gap-3">
-              <div
-                className="h-9 w-9 rounded-full grid place-items-center text-sm font-bold flex-shrink-0"
-                style={{ background: "hsl(16 76% 52%)", color: "white" }}
-              >
+              <div className="h-9 w-9 rounded-full grid place-items-center text-sm font-bold flex-shrink-0 bg-gradient-primary text-white">
                 RK
               </div>
               <div>
@@ -104,7 +101,7 @@ export function AuthShell({ title, subtitle, cta, footer, alt, mode = "login" }:
       <div className="flex items-center justify-center p-6 md:p-10">
         <div className="w-full max-w-sm">
           <div className="lg:hidden mb-8"><Logo /></div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
 
           {!isSupabaseConfigured && isDemoAuthEnabled && (
@@ -148,10 +145,7 @@ export function AuthShell({ title, subtitle, cta, footer, alt, mode = "login" }:
             <button
               type="submit"
               disabled={busy || !canUseEmailAuth}
-              className="w-full rounded-md py-2.5 text-sm font-semibold text-white transition-all disabled:opacity-50"
-              style={{ background: "hsl(16 76% 52%)" }}
-              onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.38)"; } }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
+              className="btn-glow w-full rounded-xl py-3 text-sm font-semibold text-white transition-all hover:brightness-110 hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {busy ? "Please wait…" : cta}
             </button>

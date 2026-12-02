@@ -150,7 +150,7 @@ export default function AgentReport() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-xl border border-border bg-card p-4 text-center"
+          className="rounded-2xl border border-border bg-card p-4 text-center"
         >
           <div className="text-2xl font-display font-semibold">{agentFindings.length}</div>
           <div className="text-xs text-muted-foreground mt-1">Total findings</div>
@@ -159,7 +159,7 @@ export default function AgentReport() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="rounded-xl border border-border bg-card p-4 text-center"
+          className="rounded-2xl border border-border bg-card p-4 text-center"
         >
           <div className="text-2xl font-display font-semibold text-danger">{criticalCount}</div>
           <div className="text-xs text-muted-foreground mt-1">Critical</div>
@@ -168,7 +168,7 @@ export default function AgentReport() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="rounded-xl border border-border bg-card p-4 text-center"
+          className="rounded-2xl border border-border bg-card p-4 text-center"
         >
           <div className="text-2xl font-display font-semibold text-warning">{highCount}</div>
           <div className="text-xs text-muted-foreground mt-1">High severity</div>
@@ -177,7 +177,7 @@ export default function AgentReport() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="rounded-xl border border-border bg-card p-4 flex items-center justify-center gap-2"
+          className="rounded-2xl border border-border bg-card p-4 flex items-center justify-center gap-2"
         >
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

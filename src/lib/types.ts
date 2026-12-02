@@ -223,3 +223,157 @@ export type BenchmarkResult = {
 };
 
 
+
+// ── Agent-to-Agent (A2A) debate room & agent-to-client (A2C) questions ──
+
+export type A2ASender = AgentKey | "mediator" | "user";
+export type A2ARecipient = AgentKey | "all" | "user";
+export type A2AMessageType =
+  | "claim"
+  | "challenge"
+  | "support"
+  | "request_evidence"
+  | "revise_score"
+  | "concede"
+  | "question"
+  | "answer"
+  | "verdict";
+
+export type A2AMessage = {
+  id: string;
+  seq: number;
+  round: number;
+  sender: A2ASender;
+  recipient: A2ARecipient;
+  type: A2AMessageType;
+  content: string;
+  node_ids: string[];
+  score_delta: Record<string, number> | null;
+  created_at: string;
+};
+
+export type A2AQuestion = {
+  id: string;
+  agent: AgentKey;
+  question: string;
+  node_ids: string[];
+  answered: boolean;
+  answer: string | null;
+};
+
+export type A2AVerdict = {
+  summary: string;
+  final_score: number;
+  agreements: string[];
+  tensions: Array<{ between: [string, string]; topic: string; resolution: string }>;
+};
+
+export type A2ASession = {
+  id: string;
+  analysis_id: string;
+  status: "running" | "waiting_user" | "complete";
+  rounds: number;
+  messages: A2AMessage[];
+  questions: A2AQuestion[];
+  verdict: A2AVerdict | null;
+  score_deltas: Record<string, number>;
+  base_scores: Record<string, number>;
+  final_scores: Record<string, number>;
+  created_at: string;
+};
+
+export type ReanalyzeNode = { id: string; position: { x: number; y: number }; data: { label: string } };
+export type ReanalyzeEdge = { id: string; source: string; target: string };
+
+export type ReanalyzeResult = {
+  agents_rerun: string[];
+  previous_scores: Record<string, number>;
+  scores: Record<string, number>;
+  findings: Array<{
+    id: string;
+    agent: AgentKey;
+    severity: Severity;
+    title: string;
+    summary: string;
+    recommendation: string;
+    node_id?: string | null;
+  }>;
+};
+
+// ── LLM routing / BYOK ──
+export type LlmTier = "light" | "standard" | "heavy";
+
+export type LlmProvider = {
+  provider: string;
+  label: string;
+  supports_vision: boolean;
+  requires_base_url: boolean;
+  default_models: Record<LlmTier, string>;
+};
+
+export type LlmKeyStatus = "active" | "invalid" | "revoked";
+
+export type LlmKey = {
+  id: string;
+  provider: string;
+  label: string | null;
+  key_hint: string;
+  base_url: string | null;
+  models: Partial<Record<LlmTier, string>> | null;
+  status: LlmKeyStatus;
+  last_used_at: string | null;
+  created_at: string;
+};
+
+export type LlmKeyCreate = {
+  provider: string;
+  label?: string;
+  api_key: string;
+  base_url?: string;
+  models?: Partial<Record<LlmTier, string>>;
+};
+
+export type LlmKeyTestResult = { ok: boolean; latency_ms: number; error: string | null };
+
+export type LlmCostMode = "auto" | "cheapest" | "quality";
+
+export type LlmPreferences = {
+  cost_mode: LlmCostMode;
+  monthly_budget_usd: number | null;
+  byok_only: boolean;
+};
+
+export type LlmUsage = {
+  total_cost_usd: number;
+  total_calls: number;
+  byok_calls: number;
+  platform_calls: number;
+  saved_vs_heavy_usd: number;
+  by_tier: Array<{ tier: LlmTier; calls: number; tokens_in: number; tokens_out: number; cost_usd: number }>;
+  by_provider: Array<{ provider: string; calls: number; cost_usd: number }>;
+  by_day: Array<{ date: string; calls: number; cost_usd: number }>;
+  budget: { monthly_budget_usd: number; spent_this_month_usd: number } | null;
+};
+
+export type LlmRoutePreviewRequest = {
+  task: string;
+  node_count: number;
+  edge_count: number;
+  prompt_chars?: number;
+};
+
+export type LlmRoutePreview = {
+  tier: LlmTier;
+  provider: string | null;
+  model: string | null;
+  est_cost_usd: number;
+  reasons: string[];
+  byok: boolean;
+};
+
+export type AnalysisLlmCost = {
+  total_cost_usd: number;
+  calls: number;
+  by_tier: Array<{ tier: LlmTier; calls: number; cost_usd: number }>;
+  by_task: Array<{ task: string; calls: number; cost_usd: number }>;
+};

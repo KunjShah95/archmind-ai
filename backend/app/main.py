@@ -2,6 +2,7 @@ import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 try:
     from prometheus_fastapi_instrumentator import Instrumentator
@@ -19,7 +20,7 @@ from app.database import init_db
 from app.errors import PipelineError
 from app.limiter import limiter
 from app.observability import configure_logging, get_logger, set_correlation_id
-from app.routers import analyses, auth, gdpr, integrations, meta, session, workspaces
+from app.routers import a2a, analyses, auth, gdpr, integrations, llm, meta, session, workspaces
 
 settings = get_settings()
 
@@ -35,6 +36,17 @@ app = FastAPI(title="ArchMind AI API", version="1.0.0", lifespan=lifespan)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(request: Request, exc: RequestValidationError):
+    # Default 422 bodies echo the offending input; never do that for key endpoints.
+    errors = exc.errors()
+    if request.url.path.startswith("/api/llm/"):
+        errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in errors]
+    from fastapi.responses import JSONResponse
+    from fastapi.encoders import jsonable_encoder
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
@@ -111,6 +123,9 @@ app.include_router(session.router)
 app.include_router(gdpr.router)
 app.include_router(workspaces.router)
 app.include_router(analyses.router)
+app.include_router(a2a.router)
+app.include_router(llm.router)
+app.include_router(llm.analysis_router)
 app.include_router(integrations.router)
 app.include_router(meta.router)
 

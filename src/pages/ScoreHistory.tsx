@@ -6,7 +6,7 @@ import {
   ResponsiveContainer, Legend,
 } from "recharts";
 import { TrendingUp, TrendingDown, Minus, FileText, Award, BarChart3, ArrowUpRight } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader, EmptyState } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -118,11 +118,11 @@ export default function ScoreHistory() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <h3 className="font-display font-semibold mb-1">Score timeline</h3>
           <p className="text-xs text-muted-foreground mb-4">Overall architecture score over time</p>
           {chartData.length === 0 ? (
-            <div className="h-64 grid place-items-center text-sm text-muted-foreground">No completed analyses yet</div>
+            <EmptyState icon={TrendingUp} className="h-64">No completed analyses yet</EmptyState>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={chartData}>
@@ -150,11 +150,11 @@ export default function ScoreHistory() {
           )}
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <h3 className="font-display font-semibold mb-1">Agent breakdown</h3>
           <p className="text-xs text-muted-foreground mb-4">Per-agent scores per analysis</p>
           {chartData.length === 0 ? (
-            <div className="h-64 grid place-items-center text-sm text-muted-foreground">No completed analyses yet</div>
+            <EmptyState icon={TrendingUp} className="h-64">No completed analyses yet</EmptyState>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={chartData}>
@@ -185,7 +185,7 @@ export default function ScoreHistory() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-card mt-6">
+      <div className="rounded-2xl border border-border bg-card mt-6">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div>
             <h3 className="font-display font-semibold">All analyses</h3>
@@ -197,17 +197,15 @@ export default function ScoreHistory() {
             </Button>
           </Link>
         </div>
-        {isLoading && <div className="p-6 text-sm text-muted-foreground">Loading…</div>}
+        {isLoading && <div className="p-5 space-y-3">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>}
         {!isLoading && sorted.length === 0 && (
-          <div className="p-8 text-center text-sm text-muted-foreground">
-            No completed analyses yet. <Link to="/upload" className="text-primary hover:underline">Upload your first diagram</Link>
-          </div>
+          <EmptyState icon={TrendingUp} action={<Link to="/upload" className="text-primary hover:underline">Upload your first diagram</Link>}>No completed analyses yet</EmptyState>
         )}
         {sorted.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
+                <tr className="border-b border-border font-mono text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
                   <th className="text-left p-4 font-medium">Analysis</th>
                   <th className="text-left p-4 font-medium">Workspace</th>
                   <th className="text-left p-4 font-medium">Date</th>
@@ -256,7 +254,7 @@ function StatCard({ icon: Icon, label, value, tone }: {
   icon: React.ComponentType<{ className?: string }>; label: string; value: string; tone?: "success" | "danger";
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{label}</span>
         <Icon className={`h-4 w-4 ${tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-primary"}`} />

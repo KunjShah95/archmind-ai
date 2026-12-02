@@ -54,7 +54,7 @@ function GithubImportCard() {
   });
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm">
       <h3 className="font-display font-semibold text-sm flex items-center gap-1.5">
         <Github className="h-4.5 w-4.5 text-primary" />
         Analyze a GitHub repository
@@ -79,9 +79,8 @@ function GithubImportCard() {
         <button
           type="submit"
           disabled={!repoUrl.trim() || importMutation.isPending}
-          className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ background: "hsl(16 76% 52%)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+          className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
         >
           {importMutation.isPending ? (
@@ -146,21 +145,21 @@ export default function Integrations() {
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Left Side: Setup Instructions */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+        <div className="lg:col-span-1 space-y-6 min-w-0">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h3 className="font-display font-semibold text-sm flex items-center gap-1.5">
               <Terminal className="h-4.5 w-4.5 text-primary" />
               GitHub Webhook Setup
             </h3>
-            <ol className="text-xs text-muted-foreground list-decimal pl-4 space-y-3 leading-normal">
+            <ol className="text-xs text-muted-foreground list-decimal pl-4 space-y-3 leading-normal min-w-0 break-words">
               <li>Navigate to your GitHub repository **Settings** &gt; **Webhooks** &gt; **Add Webhook**.</li>
               <li>
                 Paste the Webhook URL:
                 <div className="flex items-center gap-1 mt-1.5 p-1.5 bg-background rounded border border-border">
-                  <span className="font-mono text-[10px] truncate select-all">{webhookUrl}</span>
+                  <span className="font-mono text-[10px] truncate select-all min-w-0 flex-1">{webhookUrl}</span>
                   <button
                     onClick={handleCopy}
-                    className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition"
+                    aria-label="Copy webhook URL" className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Copy className="h-3 w-3" />
                   </button>
@@ -186,7 +185,7 @@ export default function Integrations() {
 
         {/* Right Side: Mock Payload Tester */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm">
             <h3 className="font-display font-semibold text-sm flex items-center gap-1.5">
               <GitPullRequest className="h-4.5 w-4.5 text-primary" />
               Webhook Payload Audit Simulation
@@ -196,7 +195,7 @@ export default function Integrations() {
             </p>
 
             <div className="space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">GitHub PR Webhook Payload (JSON)</Label>
+              <Label className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">GitHub PR Webhook Payload (JSON)</Label>
               <Textarea
                 value={payloadText}
                 onChange={(e) => setPayloadText(e.target.value)}
@@ -208,9 +207,8 @@ export default function Integrations() {
               <button
                 onClick={handleTestWebhook}
                 disabled={webhookMutation.isPending}
-                className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: "hsl(16 76% 52%)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+                className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
               >
                 {webhookMutation.isPending ? (
@@ -229,9 +227,9 @@ export default function Integrations() {
           </div>
 
           {reviewOutput && (
-            <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-6 space-y-4 shadow-sm">
               <h4 className="font-display font-semibold text-sm flex items-center gap-1.5">
-                <Code className="h-4.5 w-4.5 text-emerald-400" />
+                <Code className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
                 Generated PR Comment Output (Markdown)
               </h4>
               <div className="p-4 rounded-lg bg-background border border-border overflow-x-auto">

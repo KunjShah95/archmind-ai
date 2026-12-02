@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { LlmSettings } from "@/components/llm/LlmSettings";
 import { getSlackWebhook, setSlackWebhook } from "@/lib/integrations";
 
 export default function Settings() {
@@ -18,10 +19,11 @@ export default function Settings() {
       <PageHeader title="Settings" description="Account, preferences, and integrations." />
 
       <Tabs defaultValue="profile">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="integrations">Integrations</TabsTrigger>
+          <TabsTrigger value="ai">AI providers & cost</TabsTrigger>
           <TabsTrigger value="api">API</TabsTrigger>
         </TabsList>
 
@@ -29,7 +31,7 @@ export default function Settings() {
           <SectionCard title="Profile" description="Update your personal information.">
             <div className="flex items-center gap-4 mb-5">
               <Avatar className="h-16 w-16">
-                <AvatarFallback className="text-lg font-bold text-white" style={{ background: "hsl(16 76% 52%)" }}>AC</AvatarFallback>
+                <AvatarFallback className="text-lg font-bold text-white" style={{ background: "hsl(var(--primary))" }}>AC</AvatarFallback>
               </Avatar>
               <Button variant="outline" size="sm">Change avatar</Button>
             </div>
@@ -42,9 +44,8 @@ export default function Settings() {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => toast.success("Saved")}
-                className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-                style={{ background: "hsl(16 76% 52%)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+                className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all"
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
               >Save changes</button>
             </div>
@@ -85,6 +86,10 @@ export default function Settings() {
               </Button>
             </div>
           </SectionCard>
+        </TabsContent>
+
+        <TabsContent value="ai" className="mt-6">
+          <LlmSettings />
         </TabsContent>
 
         <TabsContent value="api" className="mt-6">
@@ -145,9 +150,8 @@ function SlackIntegrationCard() {
         </Button>
         <button
           onClick={save}
-          className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-          style={{ background: "hsl(16 76% 52%)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+          className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all"
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
         >Save</button>
       </div>
@@ -157,7 +161,7 @@ function SlackIntegrationCard() {
 
 function SectionCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="rounded-2xl border border-border bg-card p-6">
       <h3 className="font-display font-semibold">{title}</h3>
       <p className="text-xs text-muted-foreground mb-5">{description}</p>
       {children}

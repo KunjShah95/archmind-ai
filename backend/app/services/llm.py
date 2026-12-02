@@ -1,21 +1,30 @@
-"""Free/open-source LLM provider abstraction.
+"""LLM provider abstraction with complexity routing, BYOK and a usage ledger.
 
-Supports (all free tiers): Ollama (local), Groq, NVIDIA NIM, OpenRouter,
-Google Gemini, HuggingFace Inference API, and any OpenAI-compatible endpoint —
-with a heuristic fallback when no provider is configured.
+Providers: Ollama, Groq, NVIDIA NIM, OpenRouter, Gemini, HuggingFace, any
+OpenAI-compatible endpoint, plus native OpenAI and Anthropic. A heuristic
+fallback (None return) applies when nothing answers.
 
-Provider priority is controlled by LLM_PROVIDER_ORDER (comma-separated names);
-the first configured provider that returns a response wins, others are fallbacks.
+Order of attempts per call: the user's BYOK keys first (when an llm_scope is
+active), then platform env providers (unless the user set byok_only). Each
+attempt uses the tier-appropriate model chosen by app.services.llm_router.
+Every real provider call is recorded in the llm_usage ledger (no prompts/keys).
 """
 
+import dataclasses
 import hashlib
 import json
 import logging
 import os
+import time
 import urllib.request
 import urllib.error
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Callable
+
+from app.services import llm_router
+from app.services.llm_context import current_context, record_usage
+from app.services.secret_store import redact
 
 # ---------------------------------------------------------------------------
 # Optional Redis cache — only activated when REDIS_URL env var is set and the
@@ -29,18 +38,13 @@ except ImportError:
     _redis_module = None  # type: ignore[assignment]
     _REDIS_AVAILABLE = False
 
-# Lazily initialised on first use; kept at module level so the connection is
-# reused across calls without re-connecting every request.
 _redis_client = None
 
 _logger = logging.getLogger(__name__)
 
 
 def _get_redis():
-    """Return a live Redis client, or None if unavailable / not configured.
-
-    Initialised lazily on first call so import-time side-effects are avoided.
-    """
+    """Return a live Redis client, or None if unavailable / not configured."""
     global _redis_client
     if not _REDIS_AVAILABLE:
         return None
@@ -52,16 +56,16 @@ def _get_redis():
     return _redis_client
 
 
-def _cache_key(provider_name: str, model: str, system: str, prompt: str) -> str:
-    """Return SHA-256 hex digest of the four-part cache identity."""
-    raw = f"{provider_name}:{model}:{system}:{prompt}"
+def _cache_key(provider_name: str, model: str, system: str, prompt: str, namespace: str = "") -> str:
+    """SHA-256 of provider, tier:model, system, prompt (+ per-user namespace for BYOK)."""
+    raw = f"{namespace}:{provider_name}:{model}:{system}:{prompt}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
 # Groq (and some others) sit behind Cloudflare, which blocks urllib's default
-# "Python-urllib/x.y" User-Agent with HTTP 403 (Cloudflare error 1010). Send a
-# normal UA on every request.
+# "Python-urllib/x.y" User-Agent with HTTP 403 (Cloudflare error 1010).
 _USER_AGENT = "archmind-ai/1.0"
+ANTHROPIC_VERSION = "2023-06-01"
 
 
 @dataclass
@@ -71,23 +75,31 @@ class ProviderConfig:
     api_key: str | None = None
     model: str | None = None
     vision_model: str | None = None  # multimodal model for image inputs
+    byok: bool = False
+    key_id: str | None = None
+    models: dict | None = None       # BYOK per-tier model overrides
+
+    def __repr__(self) -> str:  # never expose the key
+        return f"ProviderConfig(name={self.name!r}, byok={self.byok})"
 
 
-# Default free vision-capable model per provider (override via <PROVIDER>_VISION_MODEL).
-DEFAULT_VISION_MODELS = {
-    "groq": "meta-llama/llama-4-scout-17b-16e-instruct",
-    "nvidia": "meta/llama-4-scout-17b-16e-instruct",
-    "openrouter": "meta-llama/llama-3.2-11b-vision-instruct:free",
-    "gemini": "gemini-2.0-flash",
-    "ollama": "llama3.2-vision",
-    "openai-compatible": "gpt-4o-mini",
+DEFAULT_BASE_URLS = {
+    "groq": "https://api.groq.com/openai/v1",
+    "openai": "https://api.openai.com/v1",
+    "anthropic": "https://api.anthropic.com",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta",
+    "openrouter": "https://openrouter.ai/api/v1",
+    "nvidia": "https://integrate.api.nvidia.com/v1",
+    "huggingface": "https://api-inference.huggingface.co/models",
 }
 
+# Kept for backward compatibility; the router owns the real tables now.
+DEFAULT_VISION_MODELS = {k: v for k, v in llm_router.VISION_MODELS.items() if v}
 
 # Default fallback order — overridable via LLM_PROVIDER_ORDER env var.
 DEFAULT_PROVIDER_ORDER = [
     "groq", "nvidia", "openrouter", "gemini",
-    "openai-compatible", "ollama", "huggingface",
+    "openai-compatible", "ollama", "huggingface", "openai", "anthropic",
 ]
 
 
@@ -96,7 +108,6 @@ def _provider_order() -> list[str]:
     order = [p.strip().lower() for p in raw.split(",") if p.strip()]
     if not order:
         return DEFAULT_PROVIDER_ORDER
-    # Append any defaults the user didn't list so they still act as fallbacks.
     for name in DEFAULT_PROVIDER_ORDER:
         if name not in order:
             order.append(name)
@@ -104,76 +115,47 @@ def _provider_order() -> list[str]:
 
 
 def _discover_providers() -> dict[str, ProviderConfig]:
-    """Build a name -> config map of every provider the env has credentials for."""
+    """Build a name -> config map of every platform provider the env has credentials for."""
     found: dict[str, ProviderConfig] = {}
+    env = os.environ
 
-    if os.environ.get("OLLAMA_BASE_URL"):
-        found["ollama"] = ProviderConfig(
-            name="ollama",
-            base_url=os.environ["OLLAMA_BASE_URL"].rstrip("/"),
-            model=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
-        )
-
-    if os.environ.get("GROQ_API_KEY"):
-        found["groq"] = ProviderConfig(
-            name="groq",
-            base_url="https://api.groq.com/openai/v1",
-            api_key=os.environ["GROQ_API_KEY"],
-            model=os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
-        )
-
-    if os.environ.get("NVIDIA_API_KEY"):
+    if env.get("OLLAMA_BASE_URL"):
+        found["ollama"] = ProviderConfig(name="ollama", base_url=env["OLLAMA_BASE_URL"].rstrip("/"))
+    if env.get("GROQ_API_KEY"):
+        found["groq"] = ProviderConfig(name="groq", base_url=DEFAULT_BASE_URLS["groq"], api_key=env["GROQ_API_KEY"])
+    if env.get("NVIDIA_API_KEY"):
         found["nvidia"] = ProviderConfig(
-            name="nvidia",
-            base_url=os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/"),
-            api_key=os.environ["NVIDIA_API_KEY"],
-            model=os.environ.get("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct"),
-        )
-
-    if os.environ.get("OPENROUTER_API_KEY"):
+            name="nvidia", base_url=env.get("NVIDIA_BASE_URL", DEFAULT_BASE_URLS["nvidia"]).rstrip("/"),
+            api_key=env["NVIDIA_API_KEY"])
+    if env.get("OPENROUTER_API_KEY"):
         found["openrouter"] = ProviderConfig(
-            name="openrouter",
-            base_url="https://openrouter.ai/api/v1",
-            api_key=os.environ["OPENROUTER_API_KEY"],
-            model=os.environ.get("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
-        )
-
-    if os.environ.get("GEMINI_API_KEY"):
+            name="openrouter", base_url=DEFAULT_BASE_URLS["openrouter"], api_key=env["OPENROUTER_API_KEY"])
+    if env.get("GEMINI_API_KEY"):
         found["gemini"] = ProviderConfig(
-            name="gemini",
-            base_url=os.environ.get(
-                "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"
-            ).rstrip("/"),
-            api_key=os.environ["GEMINI_API_KEY"],
-            model=os.environ.get("GEMINI_MODEL", "gemini-2.0-flash"),
-        )
-
-    if os.environ.get("HF_API_KEY"):
+            name="gemini", base_url=env.get("GEMINI_BASE_URL", DEFAULT_BASE_URLS["gemini"]).rstrip("/"),
+            api_key=env["GEMINI_API_KEY"])
+    if env.get("HF_API_KEY"):
         found["huggingface"] = ProviderConfig(
-            name="huggingface",
-            base_url="https://api-inference.huggingface.co/models",
-            api_key=os.environ["HF_API_KEY"],
-            model=os.environ.get("HF_MODEL", "mistralai/Mixtral-8x7B-Instruct-v0.1"),
-        )
+            name="huggingface", base_url=DEFAULT_BASE_URLS["huggingface"], api_key=env["HF_API_KEY"])
+    if env.get("OPENAI_API_KEY"):
+        if env.get("OPENAI_BASE_URL", "").startswith("http"):
+            found["openai-compatible"] = ProviderConfig(
+                name="openai-compatible", base_url=env["OPENAI_BASE_URL"].rstrip("/"), api_key=env["OPENAI_API_KEY"])
+        else:
+            found["openai"] = ProviderConfig(name="openai", base_url=DEFAULT_BASE_URLS["openai"], api_key=env["OPENAI_API_KEY"])
+    if env.get("ANTHROPIC_API_KEY"):
+        found["anthropic"] = ProviderConfig(
+            name="anthropic", base_url=env.get("ANTHROPIC_BASE_URL", DEFAULT_BASE_URLS["anthropic"]).rstrip("/"),
+            api_key=env["ANTHROPIC_API_KEY"])
 
-    if os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_BASE_URL", "").startswith("http"):
-        found["openai-compatible"] = ProviderConfig(
-            name="openai-compatible",
-            base_url=os.environ["OPENAI_BASE_URL"].rstrip("/"),
-            api_key=os.environ["OPENAI_API_KEY"],
-            model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-        )
-
-    # Attach a vision model to each provider (env override, else free default).
     for name, cfg in found.items():
-        env_key = f"{name.upper().replace('-', '_')}_VISION_MODEL"
-        cfg.vision_model = os.environ.get(env_key, DEFAULT_VISION_MODELS.get(name))
-
+        cfg.model = llm_router.model_for(name, "standard")
+        cfg.vision_model = llm_router.model_for(name, "standard", vision=True)
     return found
 
 
 def _init_providers() -> list[ProviderConfig]:
-    """Discover available free providers from environment, ordered by priority."""
+    """Platform providers discovered from the environment, ordered by priority."""
     found = _discover_providers()
     return [found[name] for name in _provider_order() if name in found]
 
@@ -186,106 +168,140 @@ def configured_providers() -> list[dict[str, str]]:
     ]
 
 
+# ── Call metadata (token usage / error status) captured per provider call ──
+
+_meta: ContextVar[dict | None] = ContextVar("llm_call_meta", default=None)
+
+
+def _note(**kw) -> None:
+    m = _meta.get()
+    if m is not None:
+        m.update(kw)
+
+
+def _fail(e: Exception, p: ProviderConfig, label: str) -> None:
+    """Log a provider failure with secrets stripped; record the HTTP status."""
+    status = e.code if isinstance(e, urllib.error.HTTPError) else None
+    text = redact(f"{type(e).__name__}: {e}"[:300], [p.api_key or ""])
+    _note(status=status, error=text)
+    _logger.warning("LLM call failed", extra={"provider": label, "error": text})
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a provider redirect: a validated URL must not bounce to an internal host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _urlopen(req, timeout: int):
+    """Open a single URL with redirects disabled (tests patch this helper)."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    return opener.open(req, timeout=timeout)
+
+
+def _post(url: str, body: dict, headers: dict, timeout: int, p: ProviderConfig) -> dict:
+    h = {"Content-Type": "application/json", "User-Agent": _USER_AGENT}
+    h.update(headers)
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method="POST")
+    with _urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode())
+
+
+def _bearer(p: ProviderConfig) -> dict:
+    return {"Authorization": f"Bearer {p.api_key}"} if p.api_key else {}
+
+
+def _openai_text(data: dict) -> str | None:
+    _note(tokens_in=(data.get("usage") or {}).get("prompt_tokens"),
+          tokens_out=(data.get("usage") or {}).get("completion_tokens"))
+    return data.get("choices", [{}])[0].get("message", {}).get("content")
+
+
 def _call_ollama(p: ProviderConfig, prompt: str, system: str) -> str | None:
     try:
-        body = json.dumps({
-            "model": p.model or "qwen2.5:7b",
-            "prompt": prompt,
-            "system": system,
-            "stream": False,
+        data = _post(f"{p.base_url}/api/generate", {
+            "model": p.model or "qwen2.5:7b", "prompt": prompt, "system": system, "stream": False,
             "options": {"temperature": 0.3, "num_predict": 2048},
-        }).encode()
-        req = urllib.request.Request(
-            f"{p.base_url}/api/generate",
-            data=body,
-            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode())
-            return data.get("response")
+        }, {}, 60, p)
+        _note(tokens_in=data.get("prompt_eval_count"), tokens_out=data.get("eval_count"))
+        return data.get("response")
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "ollama", "error": str(e)})
+        _fail(e, p, "ollama")
         return None
 
 
 def _call_openai_compat(p: ProviderConfig, prompt: str, system: str) -> str | None:
     try:
-        body = json.dumps({
+        data = _post(f"{p.base_url}/chat/completions", {
             "model": p.model or "gpt-4o-mini",
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.3,
-            "max_tokens": 2048,
-        }).encode()
-        headers = {"Content-Type": "application/json", "User-Agent": _USER_AGENT}
-        if p.api_key:
-            headers["Authorization"] = f"Bearer {p.api_key}"
-        req = urllib.request.Request(
-            f"{p.base_url}/chat/completions",
-            data=body,
-            headers=headers,
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode())
-            return data.get("choices", [{}])[0].get("message", {}).get("content")
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            "temperature": 0.3, "max_tokens": 2048,
+        }, _bearer(p), 60, p)
+        return _openai_text(data)
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "openai_compat", "error": str(e)})
+        _fail(e, p, "openai_compat")
+        return None
+
+
+def _anthropic_headers(p: ProviderConfig) -> dict:
+    return {"x-api-key": p.api_key or "", "anthropic-version": ANTHROPIC_VERSION}
+
+
+def _anthropic_text(data: dict) -> str | None:
+    u = data.get("usage") or {}
+    _note(tokens_in=u.get("input_tokens"), tokens_out=u.get("output_tokens"))
+    text = "".join(b.get("text", "") for b in data.get("content") or [] if b.get("type") == "text")
+    return text or None
+
+
+def _call_anthropic(p: ProviderConfig, prompt: str, system: str) -> str | None:
+    try:
+        data = _post(f"{p.base_url}/v1/messages", {
+            "model": p.model, "max_tokens": 2048, "temperature": 0.3, "system": system,
+            "messages": [{"role": "user", "content": prompt}],
+        }, _anthropic_headers(p), 60, p)
+        return _anthropic_text(data)
+    except Exception as e:
+        _fail(e, p, "anthropic")
         return None
 
 
 def _call_huggingface(p: ProviderConfig, prompt: str, system: str) -> str | None:
     try:
-        full_prompt = f"{system}\n\n{prompt}"
-        body = json.dumps({
-            "inputs": full_prompt,
+        data = _post(f"{p.base_url}/{p.model}", {
+            "inputs": f"{system}\n\n{prompt}",
             "parameters": {"temperature": 0.3, "max_new_tokens": 1024},
-        }).encode()
-        req = urllib.request.Request(
-            f"{p.base_url}/{p.model}",
-            data=body,
-            headers={
-                "Authorization": f"Bearer {p.api_key}",
-                "Content-Type": "application/json",
-                "User-Agent": _USER_AGENT,
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode())
-            if isinstance(data, list) and len(data) > 0:
-                return data[0].get("generated_text", "")
-            return None
-    except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "huggingface", "error": str(e)})
+        }, _bearer(p), 120, p)
+        if isinstance(data, list) and len(data) > 0:
+            return data[0].get("generated_text", "")
         return None
+    except Exception as e:
+        _fail(e, p, "huggingface")
+        return None
+
+
+def _gemini_text(data: dict) -> str | None:
+    u = data.get("usageMetadata") or {}
+    _note(tokens_in=u.get("promptTokenCount"), tokens_out=u.get("candidatesTokenCount"))
+    candidates = data.get("candidates", [])
+    if not candidates:
+        return None
+    parts = candidates[0].get("content", {}).get("parts", [])
+    return "".join(part.get("text", "") for part in parts) or None
 
 
 def _call_gemini(p: ProviderConfig, prompt: str, system: str) -> str | None:
     try:
-        body = json.dumps({
+        # Key goes in a header, not the URL, so it never shows up in URLs/errors.
+        data = _post(f"{p.base_url}/models/{p.model}:generateContent", {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.3, "maxOutputTokens": 2048},
-        }).encode()
-        url = f"{p.base_url}/models/{p.model}:generateContent?key={p.api_key}"
-        req = urllib.request.Request(
-            url, data=body,
-            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode())
-            candidates = data.get("candidates", [])
-            if not candidates:
-                return None
-            parts = candidates[0].get("content", {}).get("parts", [])
-            return "".join(part.get("text", "") for part in parts) or None
+        }, {"x-goog-api-key": p.api_key or ""}, 60, p)
+        return _gemini_text(data)
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "gemini", "error": str(e)})
+        _fail(e, p, "gemini")
         return None
 
 
@@ -293,7 +309,7 @@ def _call_gemini(p: ProviderConfig, prompt: str, system: str) -> str | None:
 
 def _call_openai_compat_vision(p: ProviderConfig, prompt: str, system: str, image_b64: str, mime: str) -> str | None:
     try:
-        body = json.dumps({
+        data = _post(f"{p.base_url}/chat/completions", {
             "model": p.vision_model or p.model,
             "messages": [
                 {"role": "system", "content": system},
@@ -302,80 +318,67 @@ def _call_openai_compat_vision(p: ProviderConfig, prompt: str, system: str, imag
                     {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image_b64}"}},
                 ]},
             ],
-            "temperature": 0.2,
-            "max_tokens": 2048,
-        }).encode()
-        headers = {"Content-Type": "application/json", "User-Agent": _USER_AGENT}
-        if p.api_key:
-            headers["Authorization"] = f"Bearer {p.api_key}"
-        req = urllib.request.Request(
-            f"{p.base_url}/chat/completions", data=body, headers=headers, method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode())
-            return data.get("choices", [{}])[0].get("message", {}).get("content")
+            "temperature": 0.2, "max_tokens": 2048,
+        }, _bearer(p), 90, p)
+        return _openai_text(data)
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "openai_compat_vision", "error": str(e)})
+        _fail(e, p, "openai_compat_vision")
+        return None
+
+
+def _call_anthropic_vision(p: ProviderConfig, prompt: str, system: str, image_b64: str, mime: str) -> str | None:
+    try:
+        data = _post(f"{p.base_url}/v1/messages", {
+            "model": p.vision_model or p.model, "max_tokens": 2048, "temperature": 0.2, "system": system,
+            "messages": [{"role": "user", "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": mime, "data": image_b64}},
+                {"type": "text", "text": prompt},
+            ]}],
+        }, _anthropic_headers(p), 90, p)
+        return _anthropic_text(data)
+    except Exception as e:
+        _fail(e, p, "anthropic_vision")
         return None
 
 
 def _call_gemini_vision(p: ProviderConfig, prompt: str, system: str, image_b64: str, mime: str) -> str | None:
     try:
-        body = json.dumps({
+        data = _post(f"{p.base_url}/models/{p.vision_model or p.model}:generateContent", {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [
                 {"inline_data": {"mime_type": mime, "data": image_b64}},
                 {"text": prompt},
             ]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
-        }).encode()
-        url = f"{p.base_url}/models/{p.vision_model or p.model}:generateContent?key={p.api_key}"
-        req = urllib.request.Request(
-            url, data=body,
-            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode())
-            candidates = data.get("candidates", [])
-            if not candidates:
-                return None
-            parts = candidates[0].get("content", {}).get("parts", [])
-            return "".join(part.get("text", "") for part in parts) or None
+        }, {"x-goog-api-key": p.api_key or ""}, 90, p)
+        return _gemini_text(data)
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "gemini_vision", "error": str(e)})
+        _fail(e, p, "gemini_vision")
         return None
 
 
 def _call_ollama_vision(p: ProviderConfig, prompt: str, system: str, image_b64: str, mime: str) -> str | None:
     try:
-        body = json.dumps({
-            "model": p.vision_model or p.model,
-            "prompt": prompt,
-            "system": system,
-            "images": [image_b64],
-            "stream": False,
+        data = _post(f"{p.base_url}/api/generate", {
+            "model": p.vision_model or p.model, "prompt": prompt, "system": system,
+            "images": [image_b64], "stream": False,
             "options": {"temperature": 0.2, "num_predict": 2048},
-        }).encode()
-        req = urllib.request.Request(
-            f"{p.base_url}/api/generate", data=body,
-            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode())
-            return data.get("response")
+        }, {}, 120, p)
+        _note(tokens_in=data.get("prompt_eval_count"), tokens_out=data.get("eval_count"))
+        return data.get("response")
     except Exception as e:
-        _logger.warning("LLM call failed", extra={"provider": "ollama_vision", "error": str(e)})
+        _fail(e, p, "ollama_vision")
         return None
 
 
-# OpenAI-compatible providers (Groq, NVIDIA NIM, OpenRouter, generic) share one caller.
+# OpenAI-compatible providers (Groq, NVIDIA NIM, OpenRouter, OpenAI, generic) share one caller.
 DISPATCH: dict[str, Callable[[ProviderConfig, str, str], str | None]] = {
     "ollama": _call_ollama,
     "groq": _call_openai_compat,
     "nvidia": _call_openai_compat,
     "openrouter": _call_openai_compat,
+    "openai": _call_openai_compat,
+    "anthropic": _call_anthropic,
     "gemini": _call_gemini,
     "openai-compatible": _call_openai_compat,
     "huggingface": _call_huggingface,
@@ -386,7 +389,9 @@ VISION_DISPATCH: dict[str, Callable[[ProviderConfig, str, str, str, str], str | 
     "groq": _call_openai_compat_vision,
     "nvidia": _call_openai_compat_vision,
     "openrouter": _call_openai_compat_vision,
+    "openai": _call_openai_compat_vision,
     "openai-compatible": _call_openai_compat_vision,
+    "anthropic": _call_anthropic_vision,
     "gemini": _call_gemini_vision,
     "ollama": _call_ollama_vision,
 }
@@ -415,25 +420,93 @@ def _extract_json(text: str) -> dict | None:
         return None
 
 
-def llm_complete(system: str, prompt: str) -> str | None:
-    """Text completion with provider fallback.
+# ── Routing + execution ────────────────────────────────────────────────────
 
-    Walks providers in priority order. Any failure (rate limit, timeout, error)
-    yields None from the caller and falls through to the next provider, so a key
-    hitting its limit hands off to the next configured provider automatically.
+def _candidates(ctx) -> list[ProviderConfig]:
+    """BYOK providers first (tier-appropriate model chosen later), then platform ones."""
+    out: list[ProviderConfig] = []
+    if ctx is not None:
+        from app.config import get_settings
+        from app.services.url_guard import validate_base_url
+        for b in ctx.byok_providers:
+            if b.key_id and b.key_id in ctx.invalidated_keys:
+                continue  # proven invalid earlier in this scope: don't retry it
+            base = b.base_url or DEFAULT_BASE_URLS.get(b.name)
+            if not base:
+                continue
+            if b.base_url:
+                try:  # re-check at use time (DNS can change after the key was saved)
+                    base = validate_base_url(b.name, b.base_url, get_settings().dev_mode)
+                except ValueError:
+                    continue
+            out.append(ProviderConfig(name=b.name, base_url=base.rstrip("/"), api_key=b.api_key,
+                                      byok=True, key_id=b.key_id, models=b.models))
+    if not (ctx is not None and ctx.byok_only):
+        out += _init_providers()
+    return out
 
-    Responses are cached in Redis (TTL 24 h) when REDIS_URL is set and the
-    redis library is installed.  Cache errors are logged at WARNING level and
-    the call proceeds without caching — no exceptions are surfaced to callers.
+
+def _attempt(ctx, cand: ProviderConfig, base: str, task: str, vision: bool,
+             call: Callable[[ProviderConfig], str | None], in_chars: int):
+    """One provider call: pick tier/model, call, record the ledger row. -> (result, tier, model)"""
+    tier, _ = llm_router.apply_budget(base, ctx.budget if ctx else None, cand.byok)
+    model = llm_router.model_for(cand.name, tier, cand.models, vision=vision, byok=cand.byok)
+    if not model:
+        return None, tier, None
+    p = dataclasses.replace(cand, model=model, vision_model=model if vision else cand.vision_model)
+    meta: dict = {}
+    tok = _meta.set(meta)
+    t0 = time.perf_counter()
+    try:
+        result = call(p)
+    finally:
+        _meta.reset(tok)
+    latency = int((time.perf_counter() - t0) * 1000)
+    ok = result is not None
+    tin = int(meta.get("tokens_in") or (in_chars // 4)) if ok else 0
+    tout = int(meta.get("tokens_out") or (len(result) // 4)) if ok else 0
+    cost = llm_router.estimate_cost(cand.name, model, tin, tout) if ok else 0.0
+    heavy_model = llm_router.model_for(cand.name, "heavy", cand.models, vision=vision, byok=cand.byok)
+    heavy_cost = llm_router.estimate_cost(cand.name, heavy_model, tin, tout) if ok else 0.0
+    record_usage(ctx, provider=cand.name, model=model, tier=tier, task=task, tokens_in=tin,
+                 tokens_out=tout, cost=cost, heavy_cost=heavy_cost, byok=cand.byok, latency_ms=latency,
+                 ok=ok, key_id=cand.key_id, invalid_key=meta.get("status") in (401, 403))
+    return result, tier, model
+
+
+def _sizes(ctx, graph) -> tuple[int, int]:
+    if graph:
+        return int(graph[0]), int(graph[1])
+    return (ctx.node_count, ctx.edge_count) if ctx else (0, 0)
+
+
+def llm_complete(system: str, prompt: str, task: str | None = None,
+                 graph: tuple[int, int] | None = None) -> str | None:
+    """Text completion with BYOK-first routing and provider fallback.
+
+    `task` is the task kind (see llm_router.TASK_WEIGHTS); default comes from the
+    active llm_scope, else 'standard'. `graph` = (node_count, edge_count) feeds the
+    complexity score. Any failure falls through to the next provider; None means
+    nothing answered (callers then use their heuristic fallback).
+
+    Responses are cached in Redis (TTL 24 h) when REDIS_URL is set; the key includes
+    provider, tier:model and (for BYOK) the user, so tiers never share entries.
     """
-    providers = _init_providers()
-    if not providers:
+    ctx = current_context()
+    task = task or (ctx.task if ctx else None) or "standard"
+    cands = _candidates(ctx)
+    if not cands:
         return None
+    nodes, edges = _sizes(ctx, graph)
+    chars = len(system) + len(prompt)
+    cost_mode = ctx.cost_mode if ctx else "auto"
+    base, _ = llm_router.base_tier(task, nodes, edges, chars, cost_mode)
 
-    # Build the cache key from the first provider in priority order (stable
-    # representative for this configuration + prompt pair).
-    first = providers[0]
-    key = _cache_key(first.name, first.model or "", system, prompt)
+    first = cands[0]
+    ftier, _ = llm_router.apply_budget(base, ctx.budget if ctx else None, first.byok)
+    fmodel = llm_router.model_for(first.name, ftier, first.models, byok=first.byok)
+    ns = f"user:{ctx.user_id}" if (first.byok and ctx) else ""
+    key = _cache_key(first.name, f"{ftier}:{fmodel}", system, prompt, ns)
 
     rc = _get_redis()
     if rc is not None:
@@ -443,42 +516,86 @@ def llm_complete(system: str, prompt: str) -> str | None:
                 _logger.debug("llm_cache_hit", extra={"key_prefix": key[:16]})
                 return cached
         except Exception as exc:
-            _logger.warning("llm_cache_error", extra={"error": str(exc)})
-            rc = None  # disable cache for the remainder of this call
+            _logger.warning("llm_cache_error", extra={"error": redact(str(exc))})
+            rc = None
 
-    for p in providers:
-        fn = DISPATCH.get(p.name)
+    for cand in cands:
+        fn = DISPATCH.get(cand.name)
         if fn is None:
             continue
-        result = fn(p, prompt, system)
+        if cand.byok and cand.key_id and ctx is not None and cand.key_id in ctx.invalidated_keys:
+            continue
+        result, _t, _m = _attempt(ctx, cand, base, task, False, lambda p, fn=fn: fn(p, prompt, system), chars)
         if result is not None:
-            if rc is not None:
+            # Cache only under the identity used to build the read key. A fallback
+            # answer must not poison the preferred provider's cache entry.
+            if rc is not None and cand is first:
                 try:
                     rc.set(key, result, ex=86400)
                 except Exception as exc:
-                    _logger.warning("llm_cache_error", extra={"error": str(exc)})
+                    _logger.warning("llm_cache_error", extra={"error": redact(str(exc))})
             return result
     return None
 
 
-def llm_vision_complete(system: str, prompt: str, image_bytes: bytes, mime: str = "image/png") -> str | None:
-    """Multimodal completion with the same provider-fallback semantics as text."""
+def llm_vision_complete(system: str, prompt: str, image_bytes: bytes, mime: str = "image/png",
+                        task: str = "vision_extraction") -> str | None:
+    """Multimodal completion with the same BYOK-first / fallback semantics as text."""
     import base64
 
-    providers = _init_providers()
-    if not providers:
+    ctx = current_context()
+    task = task or "vision_extraction"
+    cands = _candidates(ctx)
+    if not cands:
         return None
+    nodes, edges = _sizes(ctx, None)
+    chars = len(system) + len(prompt)
+    base, _ = llm_router.base_tier(task, nodes, edges, chars, ctx.cost_mode if ctx else "auto")
     image_b64 = base64.b64encode(image_bytes).decode()
-    for p in providers:
-        if not p.vision_model:
-            continue
-        fn = VISION_DISPATCH.get(p.name)
+    for cand in cands:
+        fn = VISION_DISPATCH.get(cand.name)
         if fn is None:
             continue
-        result = fn(p, prompt, system, image_b64, mime)
+        if cand.byok and cand.key_id and ctx is not None and cand.key_id in ctx.invalidated_keys:
+            continue
+        if not cand.byok and not cand.vision_model:
+            continue
+        result, _t, _m = _attempt(
+            ctx, cand, base, task, True,
+            lambda p, fn=fn: fn(p, prompt, system, image_b64, mime), chars)
         if result is not None:
             return result
     return None
+
+
+# ── Key validation (injectable: tests monkeypatch llm.validate_key) ─────────
+
+def validate_key(provider: str, api_key: str, base_url: str | None = None,
+                 models: dict | None = None) -> dict:
+    """Minimal live call. -> {status: 'ok'|'rejected'|'unreachable', latency_ms, error}."""
+    fn = DISPATCH.get(provider)
+    base = base_url or DEFAULT_BASE_URLS.get(provider)
+    if fn is None or not base:
+        return {"status": "unreachable", "latency_ms": 0, "error": "provider not callable"}
+    model = llm_router.model_for(provider, "light", models, byok=True)
+    p = ProviderConfig(name=provider, base_url=base.rstrip("/"), api_key=api_key, model=model, byok=True)
+    meta: dict = {}
+    tok = _meta.set(meta)
+    t0 = time.perf_counter()
+    try:
+        res = fn(p, "Reply with the single word OK.", "You are a connectivity check.")
+    finally:
+        _meta.reset(tok)
+    latency = int((time.perf_counter() - t0) * 1000)
+    if res is not None:
+        return {"status": "ok", "latency_ms": latency, "error": None}
+    st = meta.get("status")
+    err = redact(str(meta.get("error") or "no response"), [api_key])
+    if st in (401, 403):
+        return {"status": "rejected", "latency_ms": latency, "error": "key rejected by provider"}
+    if st == 429:  # rate limited: the key itself is valid
+        return {"status": "ok", "latency_ms": latency, "error": None}
+    return {"status": "unreachable", "latency_ms": latency, "error": err}
 
 
 _VISION_EXTRACT_SYSTEM = (
@@ -501,7 +618,7 @@ def llm_vision_extract_graph(image_bytes: bytes, mime: str = "image/png") -> tup
         "Use concise lowercase ids derived from labels (e.g. 'api', 'db'). "
         "Only include edges between ids you listed in nodes."
     )
-    result = llm_vision_complete(_VISION_EXTRACT_SYSTEM, prompt, image_bytes, mime)
+    result = llm_vision_complete(_VISION_EXTRACT_SYSTEM, prompt, image_bytes, mime, task="vision_extraction")
     if not result:
         return None
     data = _extract_json(result)
@@ -596,7 +713,7 @@ def llm_agent_analyze(agent_key: str, node_labels: list[str], edge_descriptions:
         f"\"title\": \"...\", \"summary\": \"...\", \"recommendation\": \"...\", \"node_id\": null}}"
     )
 
-    result = llm_complete(system, prompt)
+    result = llm_complete(system, prompt, task="agent_analysis", graph=(node_count, edge_count))
     if not result:
         return None
 

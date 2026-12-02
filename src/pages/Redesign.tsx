@@ -22,14 +22,14 @@ const STRATEGY_ICONS: Record<string, LucideIcon> = {
 };
 
 const CHANGE_ICONS = {
-  added: { icon: Plus, color: "text-emerald-400", bg: "bg-emerald-500/10" },
-  removed: { icon: Minus, color: "text-rose-400", bg: "bg-rose-500/10" },
-  modified: { icon: Pencil, color: "text-amber-400", bg: "bg-amber-500/10" },
+  added: { icon: Plus, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-500/10" },
+  removed: { icon: Minus, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-500/10" },
+  modified: { icon: Pencil, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-500/10" },
 };
 
 const IMPACT_ICONS = {
-  positive: { icon: TrendingUp, color: "text-emerald-400" },
-  negative: { icon: TrendingDown, color: "text-rose-400" },
+  positive: { icon: TrendingUp, color: "text-emerald-600 dark:text-emerald-400" },
+  negative: { icon: TrendingDown, color: "text-rose-600 dark:text-rose-400" },
   neutral: { icon: Neutral, color: "text-muted-foreground" },
 };
 
@@ -109,7 +109,7 @@ export default function Redesign() {
               onClick={() => handleRedesign(strategy.key)}
               disabled={redesignMutation.isPending}
               className={cn(
-                "relative rounded-xl border p-5 text-left transition-all",
+                "relative rounded-2xl border p-5 text-left transition-all hover-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected
                   ? "border-primary bg-primary/5 ring-1 ring-primary/20 shadow-lg"
                   : "border-border bg-card/60 hover:bg-card hover:border-primary/30"
@@ -157,7 +157,7 @@ export default function Redesign() {
 
             {/* Side-by-side diagrams */}
             <div className="grid lg:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="rounded-2xl border border-border bg-card overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border bg-muted/30">
                   <span className="text-sm font-medium text-muted-foreground">
                     Original Architecture
@@ -205,7 +205,7 @@ export default function Redesign() {
             {/* Changes & Trade-offs */}
             <div className="grid lg:grid-cols-2 gap-4">
               {/* Changes */}
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="rounded-2xl border border-border bg-card p-5">
                 <h4 className="font-display font-semibold mb-3">Changes</h4>
                 <div className="space-y-2.5">
                   {result.changes.map((change, i) => {
@@ -244,7 +244,7 @@ export default function Redesign() {
               </div>
 
               {/* Trade-offs */}
-              <div className="rounded-xl border border-border bg-card p-5">
+              <div className="rounded-2xl border border-border bg-card p-5">
                 <h4 className="font-display font-semibold mb-3">Trade-offs</h4>
                 <div className="space-y-2.5">
                   {result.trade_offs.map((tradeoff, i) => {

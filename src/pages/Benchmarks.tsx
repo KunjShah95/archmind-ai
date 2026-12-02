@@ -50,9 +50,9 @@ export default function Benchmarks() {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 70) return "text-emerald-400 border-emerald-500/20 bg-emerald-500/5";
-    if (score >= 40) return "text-yellow-400 border-yellow-500/20 bg-yellow-500/5";
-    return "text-red-400 border-red-500/20 bg-red-500/5";
+    if (score >= 70) return "text-emerald-600 dark:text-emerald-400 border-emerald-500/20 bg-emerald-500/5";
+    if (score >= 40) return "text-yellow-600 dark:text-yellow-400 border-yellow-500/20 bg-yellow-500/5";
+    return "text-red-600 dark:text-red-400 border-red-500/20 bg-red-500/5";
   };
 
   return (
@@ -63,7 +63,7 @@ export default function Benchmarks() {
       />
 
       {/* Select Architecture */}
-      <div className="rounded-xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
         <div className="flex-1 space-y-2">
           <Label className="text-sm font-medium">Select Target Architecture</Label>
           <select
@@ -86,7 +86,7 @@ export default function Benchmarks() {
           size="lg"
           onClick={handleRunBenchmark}
           disabled={!selectedId || benchmarkMutation.isPending}
-          className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+          className="btn-glow text-white border-0"
         >
           {benchmarkMutation.isPending ? (
             <>
@@ -128,7 +128,7 @@ export default function Benchmarks() {
           {/* Evaluations Grid */}
           <div className="grid md:grid-cols-2 gap-6">
             {benchmarkResult.pattern_evaluations.map((evalItem) => (
-              <div key={evalItem.pattern_key} className="rounded-xl border border-border bg-card p-5 space-y-4 flex flex-col justify-between hover:border-primary/20 transition">
+              <div key={evalItem.pattern_key} className="rounded-2xl border border-border bg-card p-5 space-y-4 flex flex-col justify-between hover:border-primary/20 transition">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
@@ -146,12 +146,12 @@ export default function Benchmarks() {
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     {/* Matches */}
                     <div className="space-y-1.5">
-                      <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Matched Components</div>
+                      <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Matched Components</div>
                       {evalItem.matched_features.length > 0 ? (
                         <ul className="text-[11px] text-muted-foreground space-y-1">
                           {evalItem.matched_features.map((m, i) => (
                             <li key={i} className="flex items-center gap-1.5">
-                              <CheckCircle className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                              <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <span className="truncate">{m}</span>
                             </li>
                           ))}
@@ -163,18 +163,18 @@ export default function Benchmarks() {
 
                     {/* Missing */}
                     <div className="space-y-1.5">
-                      <div className="text-[10px] font-bold text-red-400 uppercase tracking-wider">Gaps / Missing</div>
+                      <div className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">Gaps / Missing</div>
                       {evalItem.missing_features.length > 0 ? (
                         <ul className="text-[11px] text-muted-foreground space-y-1">
                           {evalItem.missing_features.map((m, i) => (
                             <li key={i} className="flex items-center gap-1.5">
-                              <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
+                              <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400 shrink-0" />
                               <span className="truncate">{m}</span>
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-[11px] text-emerald-400 font-medium">Fully covered!</span>
+                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Fully covered!</span>
                       )}
                     </div>
                   </div>

@@ -36,7 +36,7 @@ const TEAM = [
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-background" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="min-h-screen bg-background" style={{ fontFamily: "'Inter', sans-serif" }}>
       <SeoMeta
         title="About ArchMind AI – The AI Staff Architect"
         description="ArchMind provides AI-powered architecture reviews for engineering teams. Learn about our mission, values, and open-source approach."
@@ -53,8 +53,8 @@ export default function About() {
             <Link to="/signup">
               <button
                 className="rounded-md px-4 py-2 text-sm font-semibold text-white"
-                style={{ background: "hsl(16 76% 52%)", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
-                onMouseEnter={(e) => { const el = e.currentTarget; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.4)"; }}
+                style={{ background: "hsl(var(--primary))", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
+                onMouseEnter={(e) => { const el = e.currentTarget; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.4)"; }}
                 onMouseLeave={(e) => { const el = e.currentTarget; el.style.transform = ""; el.style.boxShadow = ""; }}
               >
                 Get started
@@ -65,18 +65,20 @@ export default function About() {
       </header>
 
       {/* Hero */}
-      <section style={{ background: "hsl(222 62% 11%)", color: "hsl(220 18% 94%)", backgroundImage: "radial-gradient(hsl(220 30% 35% / 0.35) 1px, transparent 1px)", backgroundSize: "28px 28px" }}>
-        <div className="container px-4 py-24 md:py-32 max-w-4xl">
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="pointer-events-none absolute inset-0 grid-bg" />
+        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-64 w-[700px] max-w-full glow-spot opacity-40" />
+        <div className="container relative px-4 py-24 md:py-32 max-w-4xl">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="text-xs font-bold uppercase tracking-widest mb-6" style={{ color: "hsl(16 76% 60%)" }}>
+            <div className="text-xs font-bold uppercase tracking-widest mb-6" style={{ color: "hsl(var(--primary))" }}>
               About ArchMind
             </div>
-            <h1 className="font-display font-semibold tracking-tight mb-6" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)", lineHeight: 1.08, color: "hsl(220 18% 96%)" }}>
+            <h1 className="font-display font-bold tracking-tight mb-6" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)", lineHeight: 1.08, color: "hsl(var(--foreground))" }}>
               We built the senior architect{" "}
-              <span style={{ color: "hsl(16 76% 60%)", fontStyle: "italic" }}>every team deserves</span>{" "}
+              <span className="gradient-text">every team deserves</span>{" "}
               but can't always hire.
             </h1>
-            <p className="text-lg leading-relaxed max-w-2xl" style={{ color: "hsl(220 14% 64%)" }}>
+            <p className="text-lg leading-relaxed max-w-2xl" style={{ color: "hsl(var(--muted-foreground))" }}>
               ArchMind started from a simple frustration: architecture reviews were either too slow,
               too expensive, or too shallow. Seven specialized AI agents now do in minutes what used
               to take days of back-and-forth.
@@ -112,7 +114,7 @@ export default function About() {
                 { stat: "0", label: "Required API keys" },
               ].map((s) => (
                 <div key={s.label} className="flex items-center gap-5 p-5 rounded-lg bg-muted" style={{ border: "1px solid hsl(var(--border))" }}>
-                  <div className="font-display font-semibold shrink-0" style={{ fontSize: "2rem", color: "hsl(16 76% 52%)" }}>{s.stat}</div>
+                  <div className="font-display font-semibold shrink-0" style={{ fontSize: "2rem", color: "hsl(var(--primary))" }}>{s.stat}</div>
                   <div className="text-sm font-medium text-foreground">{s.label}</div>
                 </div>
               ))}
@@ -139,8 +141,8 @@ export default function About() {
                 className="p-6 rounded-lg bg-card card-accent-hover"
                 style={{ border: "1px solid hsl(var(--border))", boxShadow: "var(--shadow-sm)" }}
               >
-                <div className="h-9 w-9 rounded-md grid place-items-center mb-4" style={{ background: "hsl(222 62% 11%)" }}>
-                  <v.icon className="h-4 w-4 text-white" />
+                <div className="h-9 w-9 rounded-lg grid place-items-center mb-4 border border-primary/25 bg-primary/10">
+                  <v.icon className="h-4 w-4 text-primary" />
                 </div>
                 <div className="font-semibold mb-2">{v.title}</div>
                 <p className="text-sm text-muted-foreground leading-relaxed">{v.desc}</p>
@@ -160,7 +162,7 @@ export default function About() {
           <div className="grid sm:grid-cols-2 gap-5">
             {TEAM.map((t) => (
               <div key={t.name} className="flex items-center gap-4 p-5 rounded-lg" style={{ border: "1px solid hsl(var(--border))" }}>
-                <div className="h-12 w-12 rounded-full grid place-items-center font-bold text-white shrink-0" style={{ background: "hsl(16 76% 52%)", fontSize: "0.875rem" }}>
+                <div className="h-12 w-12 rounded-full grid place-items-center font-bold text-white shrink-0" style={{ background: "hsl(var(--primary))", fontSize: "0.875rem" }}>
                   {t.initials}
                 </div>
                 <div>
@@ -189,18 +191,15 @@ export default function About() {
               href={GITHUB_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white transition-all"
-              style={{ background: "hsl(222 62% 11%)", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
-              onMouseEnter={(e) => { const el = e.currentTarget as HTMLAnchorElement; el.style.transform = "translateY(-2px)"; el.style.boxShadow = "0 6px 20px hsl(222 62% 11% / 0.3)"; }}
-              onMouseLeave={(e) => { const el = e.currentTarget as HTMLAnchorElement; el.style.transform = ""; el.style.boxShadow = ""; }}
+              className="btn-glow inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
             >
               <Github className="h-4 w-4" /> View on GitHub
             </a>
             <Link
               to="/careers"
               className="inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-all"
-              style={{ border: "1px solid hsl(var(--border))", color: "hsl(222 62% 11%)", transition: "border-color 0.15s ease" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "hsl(16 76% 52%)"; }}
+              style={{ border: "1px solid hsl(var(--border))", color: "hsl(var(--foreground))", transition: "border-color 0.15s ease" }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "hsl(var(--primary))"; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "hsl(var(--border))"; }}
             >
               Join the team <ArrowRight className="h-4 w-4" />
@@ -210,7 +209,7 @@ export default function About() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-muted" style={{ borderTop: "1px solid hsl(var(--border))" }}>
+      <footer className="bg-background" style={{ borderTop: "1px solid hsl(var(--border))" }}>
         <div className="container px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Logo />
           <div className="flex items-center gap-5 text-xs text-muted-foreground">

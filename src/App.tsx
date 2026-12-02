@@ -35,6 +35,7 @@ const AgentReport = lazy(() => import("./pages/AgentReport"));
 const ExecutiveReport = lazy(() => import("./pages/ExecutiveReport"));
 const Generator = lazy(() => import("./pages/Generator"));
 const Redesign = lazy(() => import("./pages/Redesign"));
+const AgentRoom = lazy(() => import("./pages/AgentRoom"));
 const RiskHeatmap = lazy(() => import("./pages/RiskHeatmap"));
 const DocsGenerator = lazy(() => import("./pages/DocsGenerator"));
 const Simulation = lazy(() => import("./pages/Simulation"));
@@ -172,6 +173,7 @@ const App = () => (
                   <Route path="/analyses/:id/report" element={<ExecutiveReport />} />
                   <Route path="/analyses/:id/redesign" element={<Redesign />} />
                   <Route path="/analyses/:id/docs" element={<DocsGenerator />} />
+                  <Route path="/analyses/:id/agents-room" element={<AgentRoom />} />
                   <Route path="/analyses/:id/heatmap" element={<RiskHeatmap />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/workspaces" element={<Workspaces />} />

@@ -41,7 +41,7 @@ def simulate_traffic_llm(nodes: List[dict], edges: List[dict]) -> Dict[str, Any]
         for e in edges
     ]
     prompt = _build_simulation_prompt(labels, connections)
-    result = llm_complete(_SIMULATE_SYSTEM, prompt)
+    result = llm_complete(_SIMULATE_SYSTEM, prompt, task="simulation")
     if not result:
         return None
     return _extract_json(result)

@@ -115,9 +115,8 @@ export default function ReportBuilder() {
                 <Eye className="h-3.5 w-3.5 mr-1.5" /> {preview ? "Edit" : "Preview"}
               </Button>
               <button
-                className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: "hsl(16 76% 52%)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+                className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
                 onClick={handleExport}
                 disabled={exporting || selectedSections.size === 0}
@@ -132,7 +131,7 @@ export default function ReportBuilder() {
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 space-y-4">
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h3 className="font-display font-semibold text-sm">Report Sections</h3>
             <div className="space-y-3">
               {SECTIONS.map((s) => {
@@ -149,7 +148,7 @@ export default function ReportBuilder() {
                       <div className="flex items-center gap-1.5 text-sm font-medium group-hover:text-primary transition-colors">
                         <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                         {s.label}
-                        {checked && <Check className="h-3 w-3 text-green-400 ml-auto" />}
+                        {checked && <Check className="h-3 w-3 text-green-600 dark:text-green-400 ml-auto" />}
                       </div>
                       <div className="text-xs text-muted-foreground">{s.description}</div>
                     </div>
@@ -159,7 +158,7 @@ export default function ReportBuilder() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h3 className="font-display font-semibold text-sm">Target Audience</h3>
             <Select value={audience} onValueChange={setAudience}>
               <SelectTrigger>
@@ -173,7 +172,7 @@ export default function ReportBuilder() {
             </Select>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h3 className="font-display font-semibold text-sm">Severity Filter</h3>
             <div className="space-y-2">
               {SEVERITIES.map((sev) => {
@@ -185,7 +184,7 @@ export default function ReportBuilder() {
                       checked={severityFilter.has(sev)}
                       onCheckedChange={() => toggleSeverity(sev)}
                     />
-                    <Badge className={cn("text-xs border-0 capitalize", meta?.bg, meta?.text)}>{sev}</Badge>
+                    <Badge className={cn("text-xs border capitalize", meta?.color)}>{sev}</Badge>
                     <span className="text-xs text-muted-foreground ml-auto">{count}</span>
                   </label>
                 );
@@ -195,7 +194,7 @@ export default function ReportBuilder() {
         </div>
 
         <div className="lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card overflow-hidden min-h-[500px]">
+          <div className="rounded-2xl border border-border bg-card overflow-hidden min-h-[500px]">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <span className="text-sm font-medium">Preview</span>
               <Badge variant="secondary">{selectedSections.size} sections · {AUDIENCES.find(a => a.value === audience)?.label}</Badge>
@@ -214,7 +213,7 @@ export default function ReportBuilder() {
                         const score = analysis.scores[agent.key] ?? 0;
                         return (
                           <div key={agent.key} className="flex items-center gap-2">
-                            <ScoreRing score={score} size={32} stroke={3} />
+                            <ScoreRing value={score} size={32} />
                             <div className="text-xs text-muted-foreground truncate">{agent.name}</div>
                           </div>
                         );

@@ -27,10 +27,10 @@ const SUGGESTED_DILEMMAS = [
 ];
 
 const AGENT_COLORS: Record<string, string> = {
-  "Scalability Agent": "border-sky-500/30 bg-sky-500/5 text-sky-400",
-  "Security Agent": "border-rose-500/30 bg-rose-500/5 text-rose-400",
-  "Cost Agent": "border-emerald-500/30 bg-emerald-500/5 text-emerald-400",
-  "DevOps Agent": "border-amber-500/30 bg-amber-500/5 text-amber-400",
+  "Scalability Agent": "border-sky-500/30 bg-sky-500/5 text-sky-600 dark:text-sky-400",
+  "Security Agent": "border-rose-500/30 bg-rose-500/5 text-rose-600 dark:text-rose-400",
+  "Cost Agent": "border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400",
+  "DevOps Agent": "border-amber-500/30 bg-amber-500/5 text-amber-600 dark:text-amber-400",
 };
 
 export default function Debate() {
@@ -79,7 +79,7 @@ export default function Debate() {
       />
 
       {/* Select context & topic input */}
-      <div className="rounded-xl border border-border bg-card p-6 space-y-5 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-5 shadow-sm">
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label className="text-sm font-medium">Select Context Architecture</Label>
@@ -136,7 +136,7 @@ export default function Debate() {
             size="lg"
             onClick={handleStartDebate}
             disabled={!selectedId || !topic.trim() || debateMutation.isPending}
-            className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+            className="btn-glow text-white border-0"
           >
             {debateMutation.isPending ? (
               <>
@@ -183,7 +183,7 @@ export default function Debate() {
 
           {/* Consensus Recommendation */}
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6 space-y-3">
-            <h4 className="font-display font-semibold text-emerald-400 flex items-center gap-2">
+            <h4 className="font-display font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
               <CheckCircle className="h-5 w-5" />
               Board Coordinated Consensus
             </h4>
@@ -193,7 +193,7 @@ export default function Debate() {
           </div>
 
           {/* Comparison Trade-off Matrix */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h4 className="font-display font-semibold text-sm">Trade-off Comparison Matrix</h4>
             <div className="grid md:grid-cols-2 gap-4">
               {debateResult.trade_off_matrix.map((matrix, idx) => (
@@ -201,7 +201,7 @@ export default function Debate() {
                   <div className="text-sm font-bold text-primary">{matrix.option}</div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="space-y-1">
-                      <div className="font-bold text-emerald-400">PROS</div>
+                      <div className="font-bold text-emerald-600 dark:text-emerald-400">PROS</div>
                       <ul className="list-disc pl-3.5 space-y-1 text-muted-foreground">
                         {matrix.pros.map((pro, i) => (
                           <li key={i}>{pro}</li>
@@ -209,7 +209,7 @@ export default function Debate() {
                       </ul>
                     </div>
                     <div className="space-y-1">
-                      <div className="font-bold text-red-400">CONS</div>
+                      <div className="font-bold text-red-600 dark:text-red-400">CONS</div>
                       <ul className="list-disc pl-3.5 space-y-1 text-muted-foreground">
                         {matrix.cons.map((con, i) => (
                           <li key={i}>{con}</li>

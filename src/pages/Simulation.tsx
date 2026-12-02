@@ -86,7 +86,7 @@ export default function Simulation() {
       />
 
       {/* Select Architecture */}
-      <div className="rounded-xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
         <div className="flex-1 space-y-2">
           <Label className="text-sm font-medium">Select Target Architecture</Label>
           <select
@@ -109,7 +109,7 @@ export default function Simulation() {
           size="lg"
           onClick={handleSimulate}
           disabled={!selectedId || simulateMutation.isPending}
-          className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+          className="btn-glow text-white border-0"
         >
           {simulateMutation.isPending ? (
             <>
@@ -141,7 +141,7 @@ export default function Simulation() {
           {/* Scale Detail Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {Object.entries(simResult.results).map(([scale, details]) => (
-              <div key={scale} className="rounded-xl border border-border bg-card p-5 space-y-3 relative hover:border-primary/20 transition">
+              <div key={scale} className="rounded-2xl border border-border bg-card p-5 space-y-3 relative hover:border-primary/20 transition">
                 <div className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
                   {scale} Users
                 </div>
@@ -166,7 +166,7 @@ export default function Simulation() {
                 </div>
                 {details.bottlenecks.length > 0 && details.bottlenecks[0] !== "No immediate critical bottlenecks" && (
                   <div className="pt-2 border-t border-border/60">
-                    <div className="text-[10px] font-bold text-red-400 flex items-center gap-1">
+                    <div className="text-[10px] font-bold text-red-600 dark:text-red-400 flex items-center gap-1">
                       <AlertTriangle className="h-3 w-3" />
                       BOTTLENECKS
                     </div>
@@ -184,9 +184,9 @@ export default function Simulation() {
           {/* Recharts Performance Visualizations */}
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Latency Chart */}
-            <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-violet-400" />
+                <Activity className="h-5 w-5 text-violet-600 dark:text-violet-400" />
                 <h4 className="font-display font-semibold">Latency Profile (ms)</h4>
               </div>
               <div className="h-[280px]">
@@ -212,9 +212,9 @@ export default function Simulation() {
             </div>
 
             {/* Cost & Instances Chart */}
-            <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-emerald-400" />
+                <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 <h4 className="font-display font-semibold">Infrastructure Resource Scaling</h4>
               </div>
               <div className="h-[280px]">

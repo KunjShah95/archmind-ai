@@ -131,14 +131,14 @@ export default function ExecutiveReport() {
       </div>
 
       {reportLoading && (
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
+        <div className="rounded-2xl border border-border bg-card p-12 text-center">
           <Loader2 className="h-5 w-5 animate-spin mx-auto mb-3 text-primary" />
           <p className="text-sm text-muted-foreground">Generating report for {REPORT_AUDIENCES.find((a) => a.value === audience)?.label}…</p>
         </div>
       )}
 
       {error && !reportLoading && (
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
+        <div className="rounded-2xl border border-border bg-card p-12 text-center">
           <p className="text-sm text-danger">Could not load report. Try again.</p>
         </div>
       )}
@@ -151,7 +151,7 @@ export default function ExecutiveReport() {
             <Badge variant="outline" className="text-sm px-3 py-1">{report.audience_label}</Badge>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5 md:p-6">
+          <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
             <ReportMarkdown markdown={report.markdown} />
           </div>
         </div>

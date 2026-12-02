@@ -16,3 +16,4 @@ structlog==24.4.0
 prometheus-fastapi-instrumentator==6.1.0
 slowapi==0.1.9
 redis>=5.0.0
+cryptography>=43.0.3,<51

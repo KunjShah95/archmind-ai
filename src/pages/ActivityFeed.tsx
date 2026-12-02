@@ -1,9 +1,10 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft, Loader2, FilePlus, CheckCircle, AlertCircle, UserPlus, Sparkles,
 } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader, EmptyState } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +13,11 @@ import type { AuditEvent } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const ACTION_META: Record<string, { label: string; icon: typeof FilePlus; color: string }> = {
-  "analysis.created": { label: "Created analysis", icon: FilePlus, color: "text-blue-400 bg-blue-400/10" },
-  "analysis.completed": { label: "Analysis completed", icon: CheckCircle, color: "text-green-400 bg-green-400/10" },
-  "analysis.failed": { label: "Analysis failed", icon: AlertCircle, color: "text-red-400 bg-red-400/10" },
-  "finding.created": { label: "Finding added", icon: AlertCircle, color: "text-yellow-400 bg-yellow-400/10" },
-  "member.invited": { label: "Member invited", icon: UserPlus, color: "text-purple-400 bg-purple-400/10" },
+  "analysis.created": { label: "Created analysis", icon: FilePlus, color: "text-blue-600 dark:text-blue-400 bg-blue-400/10" },
+  "analysis.completed": { label: "Analysis completed", icon: CheckCircle, color: "text-green-600 dark:text-green-400 bg-green-400/10" },
+  "analysis.failed": { label: "Analysis failed", icon: AlertCircle, color: "text-red-600 dark:text-red-400 bg-red-400/10" },
+  "finding.created": { label: "Finding added", icon: AlertCircle, color: "text-yellow-600 dark:text-yellow-400 bg-yellow-400/10" },
+  "member.invited": { label: "Member invited", icon: UserPlus, color: "text-purple-600 dark:text-purple-400 bg-purple-400/10" },
   "member.removed": { label: "Member removed", icon: UserPlus, color: "text-muted-foreground bg-muted/40" },
 };
 
@@ -33,7 +34,7 @@ function EventRow({ event }: { event: AuditEvent }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <Avatar className="h-5 w-5 shrink-0">
-            <AvatarFallback className="text-[9px] font-bold text-white" style={{ background: "hsl(16 76% 52%)" }}>
+            <AvatarFallback className="text-[9px] font-bold text-white" style={{ background: "hsl(var(--primary))" }}>
               {event.actor.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -84,16 +85,11 @@ export default function ActivityFeed() {
         />
       </div>
 
-      <div className="rounded-xl border border-border bg-card">
+      <div className="rounded-2xl border border-border bg-card">
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-5 space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
         ) : events.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
-            <Sparkles className="h-8 w-8 opacity-30" />
-            <p className="text-sm">No activity yet</p>
-          </div>
+          <EmptyState icon={Sparkles}>No activity yet</EmptyState>
         ) : (
           <div className="divide-y divide-border px-5">
             {events.map((event) => (
