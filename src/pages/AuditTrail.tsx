@@ -1,11 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft, Loader2, ShieldCheck, FilePlus, CheckCircle, AlertCircle,
   Search, Filter,
 } from "lucide-react";
 import { useState } from "react";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader, EmptyState } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -15,10 +16,10 @@ import type { AuditEvent } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const ACTION_META: Record<string, { label: string; icon: typeof FilePlus; color: string }> = {
-  "analysis.created": { label: "Analysis created", icon: FilePlus, color: "text-blue-400" },
-  "analysis.completed": { label: "Analysis completed", icon: CheckCircle, color: "text-green-400" },
-  "analysis.failed": { label: "Analysis failed", icon: AlertCircle, color: "text-red-400" },
-  "finding.created": { label: "Finding detected", icon: AlertCircle, color: "text-yellow-400" },
+  "analysis.created": { label: "Analysis created", icon: FilePlus, color: "text-blue-600 dark:text-blue-400" },
+  "analysis.completed": { label: "Analysis completed", icon: CheckCircle, color: "text-green-600 dark:text-green-400" },
+  "analysis.failed": { label: "Analysis failed", icon: AlertCircle, color: "text-red-600 dark:text-red-400" },
+  "finding.created": { label: "Finding detected", icon: AlertCircle, color: "text-yellow-600 dark:text-yellow-400" },
 };
 
 function EventRow({ event }: { event: AuditEvent }) {
@@ -34,7 +35,7 @@ function EventRow({ event }: { event: AuditEvent }) {
           <Avatar className="h-6 w-6 shrink-0">
             <AvatarFallback
               className={cn("text-[9px] font-bold", isAI ? "bg-primary/20 text-primary" : "text-white")}
-              style={isAI ? undefined : { background: "hsl(16 76% 52%)" }}
+              style={isAI ? undefined : { background: "hsl(var(--primary))" }}
             >
               {event.actor.slice(0, 2).toUpperCase()}
             </AvatarFallback>
@@ -117,16 +118,11 @@ export default function AuditTrail() {
         <Badge variant="secondary">{filtered.length} events</Badge>
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <div className="p-5 space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
-            <ShieldCheck className="h-8 w-8 opacity-30" />
-            <p className="text-sm">{search ? "No matching events" : "No audit events yet"}</p>
-          </div>
+          <EmptyState icon={ShieldCheck}>{search ? "No matching events" : "No audit events yet"}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

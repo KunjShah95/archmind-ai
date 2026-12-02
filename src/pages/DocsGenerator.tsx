@@ -171,7 +171,7 @@ export default function DocsGenerator() {
         description="Generate architecture documentation from your analysis."
       />
 
-      <div className="rounded-xl border border-border bg-card p-5 mb-6">
+      <div className="rounded-2xl border border-border bg-card p-5 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-sm font-medium">Analysis</label>
@@ -213,11 +213,11 @@ export default function DocsGenerator() {
         </div>
 
         <button
-          className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+          className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-4"
           disabled={!selectedAnalysisId || !ready}
           onClick={() => setShouldGenerate(true)}
-          style={{ background: "hsl(16 76% 52%)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+          style={{ background: "hsl(var(--primary))" }}
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
           onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
         >
           <FileText className="h-4 w-4 mr-1.5" /> Generate
@@ -225,14 +225,14 @@ export default function DocsGenerator() {
       </div>
 
       {analysis && !ready && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <p className="text-sm text-muted-foreground mb-2">Analysis must be completed before generating docs.</p>
           <Badge variant="outline">{analysis.status}</Badge>
         </div>
       )}
 
       {docLoading && (
-        <div className="rounded-xl border border-border bg-card p-16 text-center">
+        <div className="rounded-2xl border border-border bg-card p-16 text-center">
           <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
             Generating {currentDocType?.label ?? docType}…
@@ -241,7 +241,7 @@ export default function DocsGenerator() {
       )}
 
       {docError && !docLoading && (
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
+        <div className="rounded-2xl border border-border bg-card p-12 text-center">
           <p className="text-sm text-destructive mb-1">Failed to generate document.</p>
           <p className="text-xs text-muted-foreground">
             {docType === "deployment-guide" || docType === "runbook"
@@ -252,7 +252,7 @@ export default function DocsGenerator() {
       )}
 
       {doc && !docLoading && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className={cn(
             "flex items-center justify-between px-5 py-3 border-b border-border",
             "max-sm:flex-col max-sm:items-start max-sm:gap-2",
@@ -282,7 +282,7 @@ export default function DocsGenerator() {
       )}
 
       {!analysis && !analysesLoading && !doc && !docLoading && (
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
+        <div className="rounded-2xl border border-border bg-card p-12 text-center">
           <FileText className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
             Select an analysis and document type, then click Generate.

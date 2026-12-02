@@ -36,7 +36,7 @@ def _build_pair_prompt(current_mermaid: str | None, history: List[dict], new_mes
 
 def run_pair_architect_llm(current_mermaid: str | None, history: List[dict], new_message: str) -> Dict[str, Any] | None:
     prompt = _build_pair_prompt(current_mermaid, history, new_message)
-    result = llm_complete(_PAIR_SYSTEM, prompt)
+    result = llm_complete(_PAIR_SYSTEM, prompt, task="pair_architect")
     if not result:
         return None
     return _extract_json(result)

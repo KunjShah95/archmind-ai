@@ -1,14 +1,15 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader, EmptyState } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { overallScore } from "@/lib/types";
 import { ScoreRing } from "@/components/ScoreRing";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, FileText } from "lucide-react";
 import { api } from "@/lib/api";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -30,9 +31,8 @@ export default function Analyses() {
         actions={
           <Link to="/upload">
             <button
-              className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-              style={{ background: "hsl(16 76% 52%)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+              className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all"
+              onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
             >
               <Plus className="h-4 w-4" /> New analysis
@@ -55,7 +55,7 @@ export default function Analyses() {
         <Button variant="outline" size="sm" onClick={() => setQ(search)}>Search</Button>
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -69,15 +69,19 @@ export default function Analyses() {
           </TableHeader>
           <TableBody>
             {isLoading && (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading…</TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell></TableRow>
+              ))
             )}
             {!isLoading && analyses.length === 0 && (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No analyses found</TableCell></TableRow>
+              <TableRow className="hover:bg-transparent"><TableCell colSpan={6}>
+                <EmptyState icon={FileText} action={<Link to="/upload" className="text-primary hover:underline">Upload a diagram</Link>}>No analyses found</EmptyState>
+              </TableCell></TableRow>
             )}
             {analyses.map((a) => (
               <TableRow key={a.id} className="cursor-pointer hover:bg-muted/40" onClick={() => window.location.assign(`/analyses/${a.id}`)}>
                 <TableCell className="font-medium">
-                  <Link to={`/analyses/${a.id}`} className="hover:text-primary">{a.name}</Link>
+                  <Link to={`/analyses/${a.id}`} className="hover:text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{a.name}</Link>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {a.diagram_type && <Badge variant="outline" className="font-normal">{a.diagram_type}</Badge>}

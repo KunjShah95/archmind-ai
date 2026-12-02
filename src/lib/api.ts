@@ -12,7 +12,20 @@ import type {
   ChaosResult,
   NodeImpact,
   DebateResult,
-  BenchmarkResult
+  BenchmarkResult,
+  A2ASession,
+  ReanalyzeNode,
+  ReanalyzeEdge,
+  ReanalyzeResult,
+  LlmProvider,
+  LlmKey,
+  LlmKeyCreate,
+  LlmKeyTestResult,
+  LlmPreferences,
+  LlmUsage,
+  LlmRoutePreviewRequest,
+  LlmRoutePreview,
+  AnalysisLlmCost,
 } from "./types";
 
 // Dev uses the Vite proxy (/api -> localhost:8000), so keep same-origin ("").
@@ -124,7 +137,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new ApiError(err.detail || "Request failed", res.status);
+    const d = err.detail;
+    const msg =
+      typeof d === "string"
+        ? d
+        : Array.isArray(d)
+          ? d.map((x: { msg?: string }) => x?.msg).filter(Boolean).join("; ")
+          : "";
+    throw new ApiError(msg || "Request failed", res.status);
   }
   if (res.status === 204) return undefined as T;
   return res.json();
@@ -387,6 +407,21 @@ export const api = {
 
   getAnalysis: (id: string) => request<AnalysisDetail>(`/api/analyses/${id}`),
 
+  // ── A2A debate room / A2C questions / incremental re-analysis ──
+  runA2A: (id: string, body: { rounds?: number; topic?: string } = {}) =>
+    request<A2ASession>(`/api/analyses/${id}/a2a/run`, { method: "POST", body: JSON.stringify(body) }),
+
+  latestA2A: (id: string) => request<A2ASession | null>(`/api/analyses/${id}/a2a/latest`),
+
+  answerA2A: (id: string, sessionId: string, body: { question_id: string; answer: string }) =>
+    request<A2ASession>(`/api/analyses/${id}/a2a/${sessionId}/answer`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  reanalyze: (id: string, body: { nodes: ReanalyzeNode[]; edges: ReanalyzeEdge[]; changed_node_ids: string[] }) =>
+    request<ReanalyzeResult>(`/api/analyses/${id}/reanalyze`, { method: "POST", body: JSON.stringify(body) }),
+
   createAnalysis: (body: {
     name: string;
     workspace_id?: string;
@@ -609,6 +644,24 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+
+  // ── LLM providers / BYOK / routing ──
+  llmProviders: () => request<LlmProvider[]>("/api/llm/providers"),
+  llmKeys: () => request<LlmKey[]>("/api/llm/keys"),
+  llmAddKey: (body: LlmKeyCreate) =>
+    request<LlmKey>("/api/llm/keys", { method: "POST", body: JSON.stringify(body) }),
+  llmTestKey: (id: string) =>
+    request<LlmKeyTestResult>(`/api/llm/keys/${encodeURIComponent(id)}/test`, { method: "POST" }),
+  llmDeleteKey: (id: string) =>
+    request<void>(`/api/llm/keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  llmPreferences: () => request<LlmPreferences>("/api/llm/preferences"),
+  llmSavePreferences: (body: LlmPreferences) =>
+    request<LlmPreferences>("/api/llm/preferences", { method: "PUT", body: JSON.stringify(body) }),
+  llmUsage: (days = 30) => request<LlmUsage>(`/api/llm/usage?days=${days}`),
+  llmRoutePreview: (body: LlmRoutePreviewRequest) =>
+    request<LlmRoutePreview>("/api/llm/route-preview", { method: "POST", body: JSON.stringify(body) }),
+  analysisLlmCost: (id: string) =>
+    request<AnalysisLlmCost>(`/api/analyses/${encodeURIComponent(id)}/llm-cost`),
 
   exchangeSession: (token: string) =>
     request<{ status: string }>("/api/auth/session", {

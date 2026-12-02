@@ -1,9 +1,10 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft, Loader2, GitBranch, CheckCircle, Sparkles, Clock,
 } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader, EmptyState } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -46,14 +47,9 @@ export default function VersionHistory() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-48">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
+        <div className="p-5 space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : versions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
-          <GitBranch className="h-8 w-8 opacity-30" />
-          <p className="text-sm">No version history available</p>
-        </div>
+        <EmptyState icon={GitBranch}>No version history available</EmptyState>
       ) : (
         <div className="relative">
           <div className="absolute left-5 top-0 bottom-0 w-px bg-border" />
@@ -71,7 +67,7 @@ export default function VersionHistory() {
                       <CheckCircle className="h-4 w-4 text-white" />
                     )}
                   </div>
-                  <div className="flex-1 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors">
+                  <div className="flex-1 rounded-2xl border border-border bg-card p-4 hover:border-primary/30 transition-colors">
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">

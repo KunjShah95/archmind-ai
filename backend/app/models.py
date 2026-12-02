@@ -1,7 +1,7 @@
 import uuid as _uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import JSON, Uuid
 
@@ -93,6 +93,8 @@ class Analysis(Base):
     author: Mapped["Profile"] = relationship(back_populates="analyses")
     findings: Mapped[list["Finding"]] = relationship(back_populates="analysis", cascade="all, delete-orphan")
     messages: Mapped[list["ChatMessage"]] = relationship(back_populates="analysis", cascade="all, delete-orphan")
+    a2a_sessions: Mapped[list["AgentSession"]] = relationship(cascade="all, delete-orphan")
+    a2a_facts: Mapped[list["AgentFact"]] = relationship(cascade="all, delete-orphan")
 
 
 class Finding(Base):
@@ -178,3 +180,136 @@ class AuditLog(Base):
     ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
+
+
+# -- Agent-to-agent (A2A) / agent-to-client (A2C) ----------------------------
+
+
+class AgentSession(Base):
+    """One bounded multi-agent conversation about an analysis."""
+
+    __tablename__ = "agent_sessions"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_new_id)
+    analysis_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("analyses.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="running")
+    rounds: Mapped[int] = mapped_column(Integer, default=3)
+    topic: Mapped[str | None] = mapped_column(Text, nullable=True)
+    base_scores: Mapped[dict] = mapped_column(JSON, default=dict)
+    score_deltas: Mapped[dict] = mapped_column(JSON, default=dict)
+    final_scores: Mapped[dict] = mapped_column(JSON, default=dict)
+    verdict: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Engine bookkeeping (cursor, tensions, per-agent findings, facts) so a paused run can resume.
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    messages: Mapped[list["AgentMessage"]] = relationship(cascade="all, delete-orphan", order_by="AgentMessage.seq")
+    questions: Mapped[list["AgentQuestion"]] = relationship(cascade="all, delete-orphan", order_by="AgentQuestion.seq")
+
+
+class AgentMessage(Base):
+    __tablename__ = "agent_messages"
+    __table_args__ = (UniqueConstraint("session_id", "seq", name="uq_agent_message_seq"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("agent_sessions.id", ondelete="CASCADE"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    round: Mapped[int] = mapped_column(Integer, default=1)
+    sender: Mapped[str] = mapped_column(String(32))
+    recipient: Mapped[str] = mapped_column(String(32), default="all")
+    type: Mapped[str] = mapped_column(String(32))
+    content: Mapped[str] = mapped_column(Text)
+    node_ids: Mapped[list] = mapped_column(JSON, default=list)
+    score_delta: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AgentQuestion(Base):
+    """A question an agent asked the user (A2C)."""
+
+    __tablename__ = "agent_questions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("agent_sessions.id", ondelete="CASCADE"), index=True)
+    seq: Mapped[int] = mapped_column(Integer, default=0)
+    key: Mapped[str] = mapped_column(String(128))
+    agent: Mapped[str] = mapped_column(String(32))
+    question: Mapped[str] = mapped_column(Text)
+    node_ids: Mapped[list] = mapped_column(JSON, default=list)
+    answered: Mapped[bool] = mapped_column(Boolean, default=False)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentFact(Base):
+    """A user-provided answer kept on the analysis so later sessions do not re-ask."""
+
+    __tablename__ = "agent_facts"
+    __table_args__ = (UniqueConstraint("analysis_id", "key", name="uq_agent_fact_key"),)
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_new_id)
+    analysis_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("analyses.id", ondelete="CASCADE"), index=True)
+    session_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), nullable=True)
+    key: Mapped[str] = mapped_column(String(128))
+    agent: Mapped[str] = mapped_column(String(32))
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    node_ids: Mapped[list] = mapped_column(JSON, default=list)
+    sentiment: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# -- Bring-your-own LLM keys, preferences and usage ---------------------------
+
+
+class UserLlmKey(Base):
+    """A provider API key a user supplied; stored encrypted, never returned."""
+
+    __tablename__ = "user_llm_keys"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_new_id)
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    label: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    encrypted_key: Mapped[str] = mapped_column(Text)
+    key_hint: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    base_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    models_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active|invalid|revoked
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UserLlmPreference(Base):
+    __tablename__ = "user_llm_preferences"
+
+    user_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True)
+    cost_mode: Mapped[str] = mapped_column(String(16), default="auto")  # auto|cheapest|quality
+    monthly_budget_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    byok_only: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class LlmUsage(Base):
+    """Ledger of real provider calls. Never holds prompts, responses or keys."""
+
+    __tablename__ = "llm_usage"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_new_id)
+    user_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), ForeignKey("profiles.id", ondelete="CASCADE"), nullable=True)
+    analysis_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False), ForeignKey("analyses.id", ondelete="SET NULL"), nullable=True, index=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(128))
+    tier: Mapped[str] = mapped_column(String(16))
+    task: Mapped[str] = mapped_column(String(48))
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    est_cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    heavy_cost_usd: Mapped[float] = mapped_column(Float, default=0.0)  # same tokens on heavy tier
+    byok: Mapped[bool] = mapped_column(Boolean, default=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    __table_args__ = (Index("ix_llm_usage_user_id_created_at", "user_id", "created_at"),)

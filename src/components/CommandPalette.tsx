@@ -198,7 +198,7 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
               boxShadow:
                 "0 20px 64px hsl(0 0% 0% / 0.2), 0 4px 16px hsl(0 0% 0% / 0.1)",
               overflow: "hidden",
-              fontFamily: "Manrope, sans-serif",
+              fontFamily: "Inter, sans-serif",
             }}
           >
             {/* Search row */}
@@ -225,8 +225,8 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                   outline: "none",
                   background: "transparent",
                   fontSize: "15px",
-                  fontFamily: "Manrope, sans-serif",
-                  color: "hsl(222 62% 11%)",
+                  fontFamily: "Inter, sans-serif",
+                  color: "hsl(var(--foreground))",
                 }}
               />
               <kbd
@@ -236,7 +236,7 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                   padding: "2px 6px",
                   borderRadius: "4px",
                   fontSize: "11px",
-                  fontFamily: "Manrope, sans-serif",
+                  fontFamily: "Inter, sans-serif",
                   color: "hsl(var(--muted-foreground))",
                   background: "hsl(var(--muted))",
                   border: "1px solid hsl(var(--border))",
@@ -275,7 +275,7 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                         fontWeight: 700,
                         textTransform: "uppercase",
                         letterSpacing: "0.1em",
-                        color: "hsl(16 76% 52%)",
+                        color: "hsl(var(--primary))",
                         userSelect: "none",
                       }}
                     >
@@ -304,22 +304,22 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                             padding: "10px 16px 10px 13px",
                             border: "none",
                             borderLeft: isActive
-                              ? "3px solid hsl(16 76% 52%)"
+                              ? "3px solid hsl(var(--primary))"
                               : "3px solid transparent",
                             background: isActive ? "hsl(var(--muted))" : "transparent",
                             cursor: "pointer",
                             textAlign: "left",
-                            fontFamily: "Manrope, sans-serif",
+                            fontFamily: "Inter, sans-serif",
                             fontSize: "14px",
                             fontWeight: 500,
-                            color: "hsl(222 62% 11%)",
+                            color: "hsl(var(--foreground))",
                             transition: "background 0.08s ease",
                           }}
                         >
                           <item.icon
                             size={15}
                             style={{
-                              color: isActive ? "hsl(16 76% 52%)" : "hsl(var(--muted-foreground))",
+                              color: isActive ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
                               flexShrink: 0,
                               transition: "color 0.08s ease",
                             }}
@@ -328,7 +328,7 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                           {isActive && (
                             <ArrowRight
                               size={13}
-                              style={{ color: "hsl(16 76% 52%)", flexShrink: 0 }}
+                              style={{ color: "hsl(var(--primary))", flexShrink: 0 }}
                             />
                           )}
                         </button>
@@ -368,7 +368,7 @@ export function CommandPalette({ isOpen, onOpen, onClose }: CommandPaletteProps)
                         padding: "1px 5px",
                         borderRadius: "3px",
                         fontSize: "11px",
-                        fontFamily: "Manrope, sans-serif",
+                        fontFamily: "Inter, sans-serif",
                         color: "hsl(var(--muted-foreground))",
                         background: "hsl(var(--card))",
                         border: "1px solid hsl(var(--border))",

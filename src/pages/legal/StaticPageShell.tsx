@@ -26,7 +26,7 @@ export function StaticPageShell({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="min-h-screen bg-background text-foreground flex flex-col" style={{ fontFamily: "'Inter', sans-serif" }}>
       <SeoMeta
         title={`${title} | ArchMind AI`}
         description={descMap[title] || `ArchMind AI ${title.toLowerCase()} page.`}
@@ -34,7 +34,7 @@ export function StaticPageShell({
       />
       {/* Header */}
       <header
-        className="sticky top-0 z-40 bg-background"
+        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl"
         style={{ borderBottom: "1px solid hsl(var(--border))" }}
       >
         <div className="container flex h-14 items-center justify-between px-4">
@@ -69,7 +69,7 @@ export function StaticPageShell({
       </main>
 
       {/* Footer */}
-      <footer style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--muted))" }}>
+      <footer style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}>
         <div className="container px-4 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <span className="text-xs text-muted-foreground">© 2026 ArchMind AI, Inc.</span>
           <nav className="flex items-center gap-5 text-xs">

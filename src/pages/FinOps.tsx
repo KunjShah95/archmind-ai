@@ -75,7 +75,7 @@ export default function FinOps() {
       />
 
       {/* Select Architecture */}
-      <div className="rounded-xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 flex flex-col md:flex-row items-end gap-4 shadow-sm">
         <div className="flex-1 space-y-2">
           <Label className="text-sm font-medium">Select Target Architecture</Label>
           <select
@@ -98,7 +98,7 @@ export default function FinOps() {
           size="lg"
           onClick={handleRunFinOps}
           disabled={!selectedId || finopsMutation.isPending}
-          className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+          className="btn-glow text-white border-0"
         >
           {finopsMutation.isPending ? (
             <>
@@ -118,27 +118,27 @@ export default function FinOps() {
         <div className="space-y-6">
           {/* Key Metrics Row */}
           <div className="grid sm:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
               <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Current Spend</div>
               <div className="text-2xl font-bold font-display">${finopsData.monthly_projections.current_monthly_usd}<span className="text-xs text-muted-foreground font-normal">/mo</span></div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
               <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Next Month Projected</div>
               <div className="text-2xl font-bold font-display">${finopsData.monthly_projections.next_month_projected_usd}<span className="text-xs text-muted-foreground font-normal">/mo</span></div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-1">
               <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Next Year Projected</div>
               <div className="text-2xl font-bold font-display">${finopsData.monthly_projections.next_year_projected_usd}<span className="text-xs text-muted-foreground font-normal">/mo</span></div>
             </div>
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5 space-y-1">
-              <div className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">Potential Savings</div>
-              <div className="text-2xl font-bold font-display text-emerald-400">${finopsData.monthly_projections.potential_savings_monthly_usd}<span className="text-xs text-muted-foreground font-normal">/mo</span></div>
+              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-bold tracking-wider">Potential Savings</div>
+              <div className="text-2xl font-bold font-display text-emerald-600 dark:text-emerald-400">${finopsData.monthly_projections.potential_savings_monthly_usd}<span className="text-xs text-muted-foreground font-normal">/mo</span></div>
             </div>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Cost chart */}
-            <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4.5 w-4.5 text-primary" />
                 <h4 className="font-display font-semibold text-sm">Budget Growth Forecast</h4>
@@ -157,9 +157,9 @@ export default function FinOps() {
             </div>
 
             {/* Waste Panel */}
-            <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Trash2 className="h-4.5 w-4.5 text-red-400" />
+                <Trash2 className="h-4.5 w-4.5 text-red-600 dark:text-red-400" />
                 <h4 className="font-display font-semibold text-sm">Identified Waste & Idle Assets</h4>
               </div>
               <div className="space-y-3 max-h-[240px] overflow-y-auto pr-1">
@@ -168,7 +168,7 @@ export default function FinOps() {
                     <div key={idx} className="p-3 rounded-lg border border-border bg-background/50 space-y-1">
                       <div className="flex justify-between text-xs font-bold">
                         <span>{w.component}</span>
-                        <span className="text-emerald-400">Save ${w.potential_savings_monthly_usd}/mo</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">Save ${w.potential_savings_monthly_usd}/mo</span>
                       </div>
                       <p className="text-xs text-muted-foreground">{w.issue}</p>
                       <p className="text-[10px] text-primary mt-1 border-t border-border/40 pt-1 font-semibold flex items-center gap-1">
@@ -185,9 +185,9 @@ export default function FinOps() {
           </div>
 
           {/* Rightsizing & Spot Table */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <h4 className="font-display font-semibold text-sm flex items-center gap-2">
-              <TrendingDown className="h-4.5 w-4.5 text-emerald-400" />
+              <TrendingDown className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
               Instance Rightsizing Recommendations
             </h4>
             <div className="divide-y divide-border/60">
@@ -199,9 +199,9 @@ export default function FinOps() {
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-bold text-muted-foreground block">Rightsizing Action</span>
-                    <span className="text-red-400 line-through">{ro.current_sku}</span>
+                    <span className="text-red-600 dark:text-red-400 line-through">{ro.current_sku}</span>
                     <ChevronRight className="inline-block h-3 w-3 mx-1 text-muted-foreground" />
-                    <span className="text-emerald-400 font-semibold">{ro.recommended_sku}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{ro.recommended_sku}</span>
                   </div>
                   <div>
                     <span className="text-[10px] uppercase font-bold text-muted-foreground block">Rationale</span>
@@ -209,7 +209,7 @@ export default function FinOps() {
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] uppercase font-bold text-muted-foreground block">Savings</span>
-                    <span className="font-bold text-emerald-400 text-sm">${ro.monthly_savings_usd}/mo</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">${ro.monthly_savings_usd}/mo</span>
                   </div>
                 </div>
               ))}

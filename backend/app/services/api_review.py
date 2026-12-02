@@ -35,7 +35,7 @@ def _build_api_prompt(content: str) -> str:
 
 def review_api_llm(content: str) -> Dict[str, Any] | None:
     prompt = _build_api_prompt(content)
-    result = llm_complete(_API_REVIEW_SYSTEM, prompt)
+    result = llm_complete(_API_REVIEW_SYSTEM, prompt, task="api_review")
     if not result:
         return None
     return _extract_json(result)

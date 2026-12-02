@@ -46,7 +46,7 @@ def simulate_failure_llm(nodes: List[dict], edges: List[dict], failed_node_id: s
         for e in edges
     ]
     prompt = _build_chaos_prompt(labels, failed_node_id, connections)
-    result = llm_complete(_CHAOS_SYSTEM, prompt)
+    result = llm_complete(_CHAOS_SYSTEM, prompt, task="chaos")
     if not result:
         return None
     return _extract_json(result)

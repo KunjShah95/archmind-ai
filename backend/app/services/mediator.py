@@ -105,7 +105,7 @@ def run_mediator(
             findings_by_agent[key].append(fd)
 
     prompt = _build_mediator_prompt(labels, edges_desc, findings_by_agent, scores)
-    result = llm_complete(MEDIATOR_SYSTEM_PROMPT, prompt)
+    result = llm_complete(MEDIATOR_SYSTEM_PROMPT, prompt, task="mediator", graph=(len(nodes), len(edges)))
     if not result:
         return None
 

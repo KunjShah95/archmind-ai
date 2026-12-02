@@ -78,9 +78,9 @@ function BlueprintGrid({ className = "" }: { className?: string }) {
       className={`absolute inset-0 pointer-events-none ${className}`}
       style={{
         backgroundImage: `
-          linear-gradient(hsl(220 30% 30% / 0.15) 1px, transparent 1px),
-          linear-gradient(90deg, hsl(220 30% 30% / 0.15) 1px, transparent 1px),
-          radial-gradient(hsl(220 30% 40% / 0.3) 1px, transparent 1px)
+          linear-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, hsl(var(--foreground) / 0.05) 1px, transparent 1px),
+          radial-gradient(hsl(var(--foreground) / 0.1) 1px, transparent 1px)
         `,
         backgroundSize: "80px 80px, 80px 80px, 20px 20px",
       }}
@@ -91,7 +91,7 @@ function BlueprintGrid({ className = "" }: { className?: string }) {
 // ── Main page ───────────────────────────────────────────────────────────
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden" style={{ fontFamily: "'Inter', sans-serif" }}>
       <SeoMeta />
       <SiteHeader />
       <Hero />
@@ -120,10 +120,10 @@ function SiteHeader() {
     <header
       className="sticky top-0 z-40 transition-all duration-300"
       style={{
-        background: scrolled ? "hsl(var(--background) / 0.95)" : "hsl(var(--background))",
-        backdropFilter: scrolled ? "blur(12px)" : "none",
-        borderBottom: "1px solid hsl(var(--border))",
-        boxShadow: scrolled ? "0 1px 16px hsl(222 62% 11% / 0.06)" : "none",
+        background: scrolled ? "hsl(var(--background) / 0.72)" : "hsl(var(--background) / 0.4)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
+        borderBottom: "1px solid hsl(var(--border) / 0.7)",
       }}
     >
       <div className="max-w-7xl mx-auto flex h-14 items-center px-4 md:px-8">
@@ -153,10 +153,7 @@ function SiteHeader() {
           <Link to="/login" className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
           <Link to="/signup">
             <button
-              className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold transition-all"
-              style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.85"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = ""; e.currentTarget.style.transform = ""; }}
+              className="btn-glow inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all hover:brightness-110 hover:-translate-y-px"
             >
               Get started <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -211,25 +208,15 @@ function Hero() {
   return (
     <section
       className="relative overflow-hidden"
-      style={{ background: "hsl(222 62% 11%)", color: "hsl(220 18% 94%)", minHeight: "92vh" }}
+      style={{ background: "hsl(var(--background))", color: "hsl(var(--foreground))", minHeight: "92vh" }}
     >
       <BlueprintGrid />
 
       {/* Radial coral glow — subtle */}
-      <div
-        className="absolute pointer-events-none"
-        style={{
-          top: "30%",
-          right: "15%",
-          width: 480,
-          height: 480,
-          borderRadius: "50%",
-          background: "radial-gradient(circle, hsl(16 76% 52% / 0.08) 0%, transparent 70%)",
-        }}
-      />
+      <div className="absolute pointer-events-none glow-spot left-1/2 -translate-x-1/2 -top-48 w-[900px] max-w-full h-[520px]" />
 
-      <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-24 pb-32 md:pt-32 md:pb-40">
-        <div className="grid lg:grid-cols-[1fr_420px] xl:grid-cols-[1fr_500px] gap-12 xl:gap-20 items-start">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-20 pb-24 md:pt-28 md:pb-32">
+        <div className="flex flex-col items-center gap-20 text-center">
 
           {/* Left */}
           <motion.div
@@ -239,46 +226,40 @@ function Hero() {
           >
             {/* Badge */}
             <div
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold mb-8 select-none"
-              style={{ background: "hsl(16 76% 52% / 0.12)", color: "hsl(16 76% 72%)", border: "1px solid hsl(16 76% 52% / 0.25)" }}
+              className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium mb-8 select-none text-muted-foreground"
+              style={{ background: "hsl(var(--foreground) / 0.04)", border: "1px solid hsl(var(--border))" }}
             >
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "hsl(16 76% 56%)", display: "inline-block", animation: "pulse 2s ease-in-out infinite" }} />
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "hsl(var(--primary))", display: "inline-block", animation: "pulse 2s ease-in-out infinite" }} />
               Seven specialized AI agents · Live
             </div>
 
             {/* Headline — very large, character-tight */}
             <h1
-              className="font-display leading-[1.04] tracking-tight"
-              style={{ fontSize: "clamp(3rem, 6.5vw, 5.2rem)", fontWeight: 600, letterSpacing: "-0.02em" }}
+              className="font-display leading-[1.02] mx-auto max-w-4xl"
+              style={{ fontSize: "clamp(2.6rem, 6.6vw, 5.4rem)", fontWeight: 700, letterSpacing: "-0.045em" }}
             >
               The AI staff architect
               <br />
-              <span style={{ color: "hsl(16 76% 60%)", fontStyle: "italic" }}>your team never had.</span>
+              <span className="gradient-text">your team never had.</span>
             </h1>
 
-            <p className="mt-7 text-lg leading-relaxed" style={{ color: "hsl(220 14% 62%)", maxWidth: "36ch" }}>
+            <p className="mt-7 text-lg leading-relaxed mx-auto text-muted-foreground" style={{ maxWidth: "54ch" }}>
               Upload any architecture diagram. Get expert analysis across scalability, security,
               reliability, cost, and more — in under 3 minutes.
             </p>
 
             {/* CTAs */}
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <Link to="/signup">
                 <button
-                  className="inline-flex items-center gap-2 rounded-md px-7 py-3.5 text-sm font-semibold text-white transition-all"
-                  style={{ background: "hsl(16 76% 52%)", boxShadow: "0 2px 12px hsl(16 76% 52% / 0.35)" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 24px hsl(16 76% 52% / 0.5)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 2px 12px hsl(16 76% 52% / 0.35)"; }}
+                  className="btn-glow inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold text-white transition-all hover:brightness-110 hover:-translate-y-0.5"
                 >
                   Start building free <ArrowRight className="h-4 w-4" />
                 </button>
               </Link>
               <Link to="/generate">
                 <button
-                  className="inline-flex items-center gap-2 rounded-md px-7 py-3.5 text-sm font-semibold transition-all"
-                  style={{ background: "transparent", border: "1px solid hsl(220 30% 32%)", color: "hsl(220 18% 78%)" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = "hsl(220 30% 52%)"; e.currentTarget.style.color = "hsl(220 18% 96%)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "hsl(220 30% 32%)"; e.currentTarget.style.color = "hsl(220 18% 78%)"; }}
+                  className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-semibold transition-all border border-border bg-foreground/[0.03] text-foreground/85 hover:bg-foreground/[0.07] hover:border-primary/40"
                 >
                   Generate architecture
                 </button>
@@ -286,7 +267,7 @@ function Hero() {
             </div>
 
             {/* Trust signals */}
-            <div className="mt-9 flex flex-wrap items-center gap-6 text-xs" style={{ color: "hsl(220 14% 48%)" }}>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-6 text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>
               {["No credit card", "SOC 2 ready", "Self-host available"].map((t) => (
                 <span key={t} className="flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5" style={{ color: "hsl(155 60% 44%)" }} />
@@ -301,25 +282,22 @@ function Hero() {
             initial={{ opacity: 0, y: 36, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:sticky lg:top-24"
+            className="w-full max-w-3xl text-left"
           >
+            <div className="moving-border" style={{ boxShadow: "0 40px 120px hsl(var(--primary) / 0.12), 0 30px 80px hsl(0 0% 0% / 0.5)" }}>
             <div
-              className="rounded-xl overflow-hidden"
-              style={{
-                background: "hsl(222 52% 9%)",
-                border: "1px solid hsl(222 36% 20%)",
-                boxShadow: "0 32px 80px hsl(0 0% 0% / 0.5), 0 8px 32px hsl(0 0% 0% / 0.35)",
-              }}
+              className="moving-border-inner overflow-hidden"
+              style={{ background: "hsl(var(--card))" }}
             >
               {/* Window chrome */}
               <div
                 className="flex items-center gap-2 px-4 py-3 select-none"
-                style={{ background: "hsl(222 56% 7%)", borderBottom: "1px solid hsl(222 36% 18%)" }}
+                style={{ background: "hsl(var(--card))", borderBottom: "1px solid hsl(var(--border))" }}
               >
                 <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(0 72% 52%)" }} />
                 <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(36 90% 52%)" }} />
                 <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(155 60% 38%)" }} />
-                <div className="ml-3 text-[11px] font-mono" style={{ color: "hsl(220 14% 38%)" }}>
+                <div className="ml-3 text-[11px] font-mono" style={{ color: "hsl(var(--muted-foreground))" }}>
                   archmind.ai/analyses/checkout-v3
                 </div>
               </div>
@@ -327,10 +305,10 @@ function Hero() {
               {/* Score header */}
               <div
                 className="flex items-center justify-between px-5 py-4"
-                style={{ borderBottom: "1px solid hsl(222 36% 16%)" }}
+                style={{ borderBottom: "1px solid hsl(var(--border))" }}
               >
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "hsl(220 14% 40%)" }}>
+                  <div className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "hsl(var(--muted-foreground))" }}>
                     Overall Score
                   </div>
                   <div
@@ -338,16 +316,16 @@ function Hero() {
                     style={{ fontSize: "2.8rem", lineHeight: 1, color: overallScore >= 80 ? "hsl(155 60% 50%)" : "hsl(36 90% 52%)" }}
                   >
                     {String(overallScore).padStart(2, "0")}
-                    <span style={{ fontSize: "1rem", color: "hsl(220 14% 40%)", fontWeight: 400 }}>/100</span>
+                    <span style={{ fontSize: "1rem", color: "hsl(var(--muted-foreground))", fontWeight: 400 }}>/100</span>
                   </div>
                 </div>
                 <div
                   className="rounded-lg px-3 py-2 text-center"
-                  style={{ background: "hsl(16 76% 52% / 0.1)", border: "1px solid hsl(16 76% 52% / 0.2)" }}
+                  style={{ background: "hsl(var(--primary) / 0.1)", border: "1px solid hsl(var(--primary) / 0.2)" }}
                 >
-                  <div className="text-[10px] font-mono uppercase tracking-wider mb-0.5" style={{ color: "hsl(16 76% 60%)" }}>Agents</div>
-                  <div className="font-display font-semibold text-xl" style={{ color: "hsl(16 76% 66%)" }}>
-                    {agentsDone}<span style={{ fontSize: "0.7em", color: "hsl(220 14% 40%)" }}>/7</span>
+                  <div className="text-[10px] font-mono uppercase tracking-wider mb-0.5" style={{ color: "hsl(var(--primary))" }}>Agents</div>
+                  <div className="font-display font-semibold text-xl" style={{ color: "hsl(var(--primary))" }}>
+                    {agentsDone}<span style={{ fontSize: "0.7em", color: "hsl(var(--muted-foreground))" }}>/7</span>
                   </div>
                 </div>
               </div>
@@ -366,19 +344,19 @@ function Hero() {
                       transition={{ duration: 0.3, delay: i * 0.05 }}
                       className="flex items-center gap-3 rounded-lg px-3 py-2.5"
                       style={{
-                        background: i === agentsDone && !done ? "hsl(16 76% 52% / 0.08)" : "hsl(222 45% 13%)",
-                        border: `1px solid ${i === agentsDone && !done ? "hsl(16 76% 52% / 0.2)" : "hsl(222 36% 18%)"}`,
+                        background: i === agentsDone && !done ? "hsl(var(--primary) / 0.08)" : "hsl(var(--card))",
+                        border: `1px solid ${i === agentsDone && !done ? "hsl(var(--primary) / 0.2)" : "hsl(var(--border))"}`,
                         transition: "all 0.25s ease",
                       }}
                     >
                       <div
                         className="h-6 w-6 rounded flex-shrink-0 grid place-items-center"
-                        style={{ background: "hsl(16 76% 52% / 0.15)" }}
+                        style={{ background: "hsl(var(--primary) / 0.15)" }}
                       >
-                        {Icon && <Icon className="h-3 w-3" style={{ color: "hsl(16 76% 62%)" }} />}
+                        {Icon && <Icon className="h-3 w-3" style={{ color: "hsl(var(--primary))" }} />}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[11px] font-semibold truncate" style={{ color: "hsl(220 18% 82%)" }}>
+                        <div className="text-[11px] font-semibold truncate" style={{ color: "hsl(var(--foreground) / 0.85)" }}>
                           {a.name.replace(" Agent", "")}
                         </div>
                       </div>
@@ -391,11 +369,11 @@ function Hero() {
                             {score}
                           </span>
                         ) : i === agentsDone ? (
-                          <span className="text-[10px] font-mono" style={{ color: "hsl(16 76% 56%)", animation: "pulse 1.5s ease-in-out infinite" }}>
+                          <span className="text-[10px] font-mono" style={{ color: "hsl(var(--primary))", animation: "pulse 1.5s ease-in-out infinite" }}>
                             running…
                           </span>
                         ) : (
-                          <span className="text-[10px] font-mono" style={{ color: "hsl(220 14% 32%)" }}>queued</span>
+                          <span className="text-[10px] font-mono" style={{ color: "hsl(var(--muted-foreground))" }}>queued</span>
                         )}
                       </div>
                     </motion.div>
@@ -407,14 +385,15 @@ function Hero() {
               <div className="px-4 pb-4">
                 <div
                   className="rounded-lg overflow-hidden"
-                  style={{ background: "hsl(222 56% 7%)", border: "1px solid hsl(222 36% 16%)" }}
+                  style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
                 >
-                  <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-wider" style={{ color: "hsl(220 14% 36%)", borderBottom: "1px solid hsl(222 36% 14%)" }}>
+                  <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-wider" style={{ color: "hsl(var(--muted-foreground))", borderBottom: "1px solid hsl(var(--border))" }}>
                     Architecture Diagram
                   </div>
                   <HeroDiagram />
                 </div>
               </div>
+            </div>
             </div>
           </motion.div>
         </div>
@@ -443,18 +422,18 @@ function HeroDiagram() {
         const bx = B.x + B.w / 2, by = B.y + 18;
         return (
           <path key={i} d={`M ${ax} ${ay} C ${ax} ${(ay+by)/2}, ${bx} ${(ay+by)/2}, ${bx} ${by}`}
-            stroke="hsl(220 30% 30%)" strokeWidth="1.2" fill="none" strokeDasharray="3 3" />
+            stroke="hsl(var(--border))" strokeWidth="1.2" fill="none" strokeDasharray="3 3" />
         );
       })}
       {nodes.map((n, i) => (
         <g key={i}>
           <rect x={n.x} y={n.y} width={n.w} height={36} rx={4}
-            fill="hsl(222 45% 14%)"
-            stroke={i === 4 ? "hsl(0 72% 52%)" : "hsl(222 36% 24%)"}
+            fill="hsl(var(--card))"
+            stroke={i === 4 ? "hsl(0 72% 52%)" : "hsl(var(--border))"}
             strokeWidth={i === 4 ? 1.5 : 1}
           />
           <text x={n.x + n.w/2} y={n.y + 22} textAnchor="middle"
-            fill="hsl(220 18% 70%)" fontSize="9.5" fontFamily="Manrope, sans-serif" fontWeight="600">
+            fill="hsl(var(--muted-foreground))" fontSize="9.5" fontFamily="Inter, sans-serif" fontWeight="600">
             {n.label}
           </text>
         </g>
@@ -467,16 +446,39 @@ function HeroDiagram() {
   );
 }
 
+// ── Shared helpers ──────────────────────────────────────────────────────
+function useSpotlight() {
+  return (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+}
+
+function SectionHead({ eyebrow, children, aside, className = "mb-14" }: { eyebrow: string; children: React.ReactNode; aside?: React.ReactNode; className?: string }) {
+  return (
+    <div className={className}>
+      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] mb-4 text-primary">{eyebrow}</div>
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2rem, 4.8vw, 3.5rem)", lineHeight: 1.05 }}>
+          {children}
+        </h2>
+        {aside && <p className="text-base max-w-sm leading-relaxed text-muted-foreground">{aside}</p>}
+      </div>
+    </div>
+  );
+}
+
 // ── Logo cloud ──────────────────────────────────────────────────────────
 function LogoCloud() {
   return (
-    <section style={{ background: "hsl(var(--muted))", borderTop: "1px solid hsl(var(--border))", borderBottom: "1px solid hsl(var(--border))" }}>
+    <section className="border-y border-border bg-background">
       <div className="max-w-7xl mx-auto py-10 px-4 md:px-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-4">
-        <span className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: "hsl(220 14% 62%)" }}>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Trusted at engineering teams inside
         </span>
         {["Linear", "Vercel", "Stripe", "Notion", "Datadog", "Snowflake", "Figma"].map((n) => (
-          <span key={n} className="text-sm font-extrabold select-none" style={{ color: "hsl(220 14% 76%)", letterSpacing: "0.03em" }}>{n}</span>
+          <span key={n} className="text-sm font-bold select-none text-muted-foreground/70 tracking-wide">{n}</span>
         ))}
       </div>
     </section>
@@ -487,139 +489,74 @@ function LogoCloud() {
 function AgentsSection() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
+  const onMove = useSpotlight();
 
   return (
-    <section id="agents" ref={ref} style={{ background: "hsl(222 62% 11%)", color: "hsl(220 18% 94%)" }}>
-      <div className="relative overflow-hidden">
-        <BlueprintGrid />
-        <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-28">
+    <section id="agents" ref={ref} className="relative overflow-hidden bg-background">
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-72 w-[700px] max-w-full glow-spot opacity-30" />
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-28">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
+          <SectionHead
+            eyebrow="The intelligence layer"
+            className="mb-14"
+            aside="Each agent is a domain expert. They run in parallel, debate findings, and synthesize a single actionable report."
+          >
+            Seven agents.{" "}
+            <span className="gradient-text">One verdict.</span>
+          </SectionHead>
+        </motion.div>
 
-          {/* Section header */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {AGENTS.map((a, idx) => {
+            const Icon = ICONS[a.icon];
+            const score = AGENT_SCORES[idx];
+            const tone = score >= 80 ? "bg-success text-success" : score >= 65 ? "bg-warning text-warning" : "bg-danger text-danger";
+            return (
+              <motion.div
+                key={a.key}
+                initial={{ opacity: 0, y: 20 }}
+                animate={inView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.4, delay: idx * 0.07 }}
+                onMouseMove={onMove}
+                className="spotlight hover-lift relative rounded-2xl border border-border bg-card p-5"
+              >
+                <div className="absolute top-4 right-5 font-display font-bold select-none pointer-events-none text-foreground/[0.06] text-5xl leading-none">
+                  {String(idx + 1).padStart(2, "0")}
+                </div>
+                <div className="h-9 w-9 rounded-lg grid place-items-center mb-4 border border-primary/20 bg-primary/10">
+                  {Icon && <Icon className="h-4 w-4 text-primary" />}
+                </div>
+                <div className="font-semibold text-sm mb-1.5">{a.name.replace(" Agent", "")}</div>
+                <p className="text-xs leading-relaxed text-muted-foreground">{a.description}</p>
+                <div className="mt-4 flex items-center gap-2">
+                  <div className="h-1 flex-1 rounded-full overflow-hidden bg-secondary">
+                    <div className={`h-full rounded-full ${tone.split(" ")[0]}`} style={{ width: `${score}%` }} />
+                  </div>
+                  <span className={`text-[10px] font-mono font-semibold tabular-nums ${tone.split(" ")[1]}`}>{score}</span>
+                </div>
+              </motion.div>
+            );
+          })}
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.55 }}
-            className="mb-16"
+            transition={{ duration: 0.4, delay: 0.56 }}
+            className="moving-border"
+            style={{ borderRadius: "1rem" }}
           >
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "hsl(16 76% 60%)" }}>
-              The intelligence layer
-            </div>
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-              <h2
-                className="font-display font-semibold tracking-tight"
-                style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)", lineHeight: 1.06, letterSpacing: "-0.02em" }}
-              >
-                Seven agents.{" "}
-                <span style={{ fontStyle: "italic", color: "hsl(16 76% 58%)" }}>One verdict.</span>
-              </h2>
-              <p className="text-base max-w-sm leading-relaxed" style={{ color: "hsl(220 14% 56%)" }}>
-                Each agent is a domain expert. They run in parallel, debate findings, and
-                synthesize a single actionable report.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Agent grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {AGENTS.map((a, idx) => {
-              const Icon = ICONS[a.icon];
-              const score = AGENT_SCORES[idx];
-              return (
-                <motion.div
-                  key={a.key}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={inView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: idx * 0.07 }}
-                  className="relative rounded-xl p-5 group"
-                  style={{
-                    background: "hsl(222 50% 13%)",
-                    border: "1px solid hsl(222 36% 20%)",
-                    transition: "border-color 0.2s ease, transform 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(16 76% 52% / 0.5)";
-                    (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(222 36% 20%)";
-                    (e.currentTarget as HTMLDivElement).style.transform = "";
-                  }}
-                >
-                  {/* Big background number */}
-                  <div
-                    className="absolute top-3 right-4 font-display font-semibold select-none pointer-events-none"
-                    style={{ fontSize: "3.5rem", lineHeight: 1, color: "hsl(222 45% 18%)", transition: "color 0.2s ease" }}
-                  >
-                    {String(idx + 1).padStart(2, "0")}
-                  </div>
-
-                  <div
-                    className="h-9 w-9 rounded-md grid place-items-center mb-4"
-                    style={{ background: "hsl(16 76% 52% / 0.12)", border: "1px solid hsl(16 76% 52% / 0.2)" }}
-                  >
-                    {Icon && <Icon className="h-4.5 w-4.5" style={{ color: "hsl(16 76% 60%)" }} />}
-                  </div>
-
-                  <div className="font-semibold text-sm mb-1.5" style={{ color: "hsl(220 18% 88%)" }}>
-                    {a.name.replace(" Agent", "")}
-                  </div>
-                  <p className="text-xs leading-relaxed" style={{ color: "hsl(220 14% 50%)" }}>
-                    {a.description}
-                  </p>
-
-                  {/* Score chip */}
-                  <div className="mt-4 flex items-center gap-1.5">
-                    <div
-                      className="h-1.5 flex-1 rounded-full overflow-hidden"
-                      style={{ background: "hsl(222 45% 20%)" }}
-                    >
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${score}%`,
-                          background: score >= 80 ? "hsl(155 60% 44%)" : score >= 65 ? "hsl(36 90% 52%)" : "hsl(0 72% 52%)",
-                        }}
-                      />
-                    </div>
-                    <span
-                      className="text-[10px] font-mono font-semibold tabular-nums"
-                      style={{ color: score >= 80 ? "hsl(155 60% 50%)" : score >= 65 ? "hsl(36 90% 52%)" : "hsl(0 72% 56%)" }}
-                    >
-                      {score}
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
-
-            {/* 8th cell — CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.4, delay: 0.56 }}
-              className="rounded-xl p-5 flex flex-col justify-between"
-              style={{ background: "hsl(16 76% 52%)", border: "1px solid hsl(16 76% 44%)" }}
-            >
+            <div className="moving-border-inner p-5 flex flex-col justify-between h-full" style={{ borderRadius: "calc(1rem - 1px)" }}>
               <div>
-                <div className="font-display text-3xl font-semibold text-white mb-2" style={{ lineHeight: 1.1 }}>
-                  Ready to review?
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: "hsl(16 76% 88%)" }}>
-                  Upload your first diagram. No credit card needed.
-                </p>
+                <div className="font-display text-3xl font-bold mb-2 leading-tight">Ready to review?</div>
+                <p className="text-sm leading-relaxed text-muted-foreground">Upload your first diagram. No credit card needed.</p>
               </div>
               <Link to="/signup" className="mt-6 inline-block">
-                <button
-                  className="inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 text-sm font-semibold text-white transition-all"
-                  style={{ background: "hsl(222 62% 11%)" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = ""; }}
-                >
+                <button className="btn-glow inline-flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white">
                   Start free <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </Link>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -638,73 +575,40 @@ function HowItWorks() {
   ];
 
   return (
-    <section id="workflow" ref={ref} style={{ background: "hsl(var(--muted))", borderTop: "1px solid hsl(var(--border))" }}>
+    <section id="workflow" ref={ref} className="border-t border-border bg-muted/40">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-16 max-w-lg"
-        >
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "hsl(16 76% 52%)" }}>
-            How it works
-          </div>
-          <h2
-            className="font-display font-semibold tracking-tight"
-            style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)", lineHeight: 1.08, letterSpacing: "-0.02em" }}
-          >
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
+          <SectionHead eyebrow="How it works" className="mb-14">
             From diagram to insight.<br />Three steps.
-          </h2>
+          </SectionHead>
         </motion.div>
 
-        <div className="relative grid md:grid-cols-3 gap-6">
-          {/* Connector line */}
-          <div
-            className="hidden md:block absolute top-14 left-[calc(33.3%+24px)] w-[calc(66.6%-48px)] h-px pointer-events-none"
-            style={{ background: "linear-gradient(90deg, hsl(16 76% 52%), hsl(16 76% 52% / 0.3))" }}
-          />
-
+        <div className="relative grid md:grid-cols-3 gap-4">
           {steps.map((s, i) => (
             <motion.div
               key={s.n}
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.45, delay: i * 0.12 }}
-              className="relative rounded-xl p-7"
-              style={{
-                background: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
-                boxShadow: "0 2px 12px hsl(222 62% 11% / 0.06)",
-              }}
+              className="relative rounded-2xl border border-border bg-card p-7"
             >
-              <div
-                className="font-display font-semibold mb-6 select-none"
-                style={{ fontSize: "4rem", lineHeight: 1, color: "hsl(220 16% 92%)", letterSpacing: "-0.03em" }}
-              >
-                {s.n}
+              <div className="flex items-center justify-between mb-6">
+                <div className="h-10 w-10 rounded-xl grid place-items-center border border-primary/25 bg-primary/10 relative z-10">
+                  <s.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="font-display font-bold select-none text-5xl leading-none text-foreground/[0.07]">{s.n}</div>
               </div>
-              <div
-                className="h-10 w-10 rounded-lg grid place-items-center mb-4"
-                style={{ background: "hsl(222 62% 11%)" }}
-              >
-                <s.icon className="h-5 w-5 text-white" />
-              </div>
-              <div className="font-display text-xl font-semibold mb-2">{s.title}</div>
+              <div className="font-display text-xl font-bold mb-2">{s.title}</div>
               <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
             </motion.div>
           ))}
         </div>
 
-        {/* Formats bar */}
         <div className="mt-16">
-          <div className="text-xs font-semibold text-muted-foreground mb-5 uppercase tracking-widest">Supported formats</div>
+          <div className="text-[11px] font-semibold text-muted-foreground mb-5 uppercase tracking-[0.18em]">Supported formats</div>
           <div className="flex flex-wrap gap-2">
             {["PNG / JPG", "PDF", "Mermaid", "PlantUML", "Draw.io", "Excalidraw", "Lucidchart", "Figma export", "Terraform", "Kubernetes YAML", "OpenAPI", "SQL Schema"].map((f) => (
-              <span
-                key={f}
-                className="text-xs font-semibold rounded-md px-3 py-1.5"
-                style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", color: "hsl(222 62% 22%)" }}
-              >
+              <span key={f} className="text-xs font-medium rounded-full px-3 py-1.5 border border-border bg-card text-muted-foreground">
                 {f}
               </span>
             ))}
@@ -719,93 +623,66 @@ function HowItWorks() {
 function FeaturesSection() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const onMove = useSpotlight();
 
   const features = [
-    {
-      wide: true,
-      icon: Workflow,
-      label: "Interactive diagram viewer",
-      desc: "Pan, zoom, and click any node to surface findings. Severity heat-map highlights where attention is needed most. Filter by agent, severity, or node.",
-      accent: true,
-    },
     { icon: TrendingUp, label: "Score history & trends", desc: "Track architecture quality over time. Compare across PRs and deployments." },
     { icon: Users, label: "Team workspaces", desc: "Role-based access for engineers, leads, and execs. Shared analysis links." },
-    { icon: Brain, label: "Chat with findings", desc: "Ask follow-ups. Agents have full diagram context to answer precisely." },
+    { icon: Brain, label: "Chat with findings", desc: "Ask follow-ups. Agents have full diagram context to answer precisely.", span: "lg:col-span-2" },
     { icon: Server, label: "API & CI/CD webhooks", desc: "Slack, GitHub, and webhooks for pipeline integration." },
     { icon: MessageSquare, label: "Multi-agent debate", desc: "Watch agents argue trade-offs in real-time before reaching a verdict." },
     { icon: Zap, label: "Export anywhere", desc: "PDF, Markdown, HTML, CSV, or JSON — ready for your RFC or board deck." },
   ];
 
   return (
-    <section id="features" ref={ref} style={{ borderTop: "1px solid hsl(var(--border))" }}>
+    <section id="features" ref={ref} className="border-t border-border bg-background">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "hsl(16 76% 52%)" }}>
-            Built for production
-          </div>
-          <h2
-            className="font-display font-semibold tracking-tight"
-            style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)", lineHeight: 1.08, letterSpacing: "-0.02em", maxWidth: "18ch" }}
-          >
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
+          <SectionHead eyebrow="Built for production">
             Everything you need to ship better systems.
-          </h2>
+          </SectionHead>
         </motion.div>
 
-        {/* Bento grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-auto">
-          {/* Wide card */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-2 rounded-xl p-7 flex flex-col justify-between min-h-[240px]"
-            style={{ background: "hsl(222 62% 11%)", border: "1px solid hsl(222 36% 20%)" }}
+            onMouseMove={onMove}
+            className="spotlight hover-lift lg:col-span-2 md:col-span-2 rounded-2xl border border-border bg-card p-7 flex flex-col justify-between min-h-[260px] overflow-hidden"
           >
-            <div>
-              <div className="h-10 w-10 rounded-lg grid place-items-center mb-4" style={{ background: "hsl(16 76% 52% / 0.15)", border: "1px solid hsl(16 76% 52% / 0.25)" }}>
-                <Workflow className="h-5 w-5" style={{ color: "hsl(16 76% 60%)" }} />
+            <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
+            <div className="relative">
+              <div className="h-10 w-10 rounded-xl grid place-items-center mb-4 border border-primary/25 bg-primary/10">
+                <Workflow className="h-5 w-5 text-primary" />
               </div>
-              <div className="font-display text-2xl font-semibold mb-2" style={{ color: "hsl(220 18% 92%)" }}>
-                Interactive diagram viewer
-              </div>
-              <p className="text-sm leading-relaxed max-w-md" style={{ color: "hsl(220 14% 56%)" }}>
+              <div className="font-display text-2xl font-bold mb-2">Interactive diagram viewer</div>
+              <p className="text-sm leading-relaxed max-w-md text-muted-foreground">
                 Pan, zoom, and click any node to surface findings. Severity heat-map highlights where attention is needed most. Filter by agent, severity, or node.
               </p>
             </div>
-            <div className="mt-5 flex items-center gap-3">
+            <div className="relative mt-5 flex flex-wrap items-center gap-2">
               {["Mermaid", "ReactFlow", "Interactive"].map((tag) => (
-                <span key={tag} className="text-[10px] font-semibold rounded-full px-2.5 py-1"
-                  style={{ background: "hsl(222 45% 18%)", color: "hsl(220 14% 56%)", border: "1px solid hsl(222 36% 24%)" }}>
+                <span key={tag} className="text-[11px] font-medium rounded-full px-2.5 py-1 border border-border bg-background/60 text-muted-foreground">
                   {tag}
                 </span>
               ))}
             </div>
           </motion.div>
 
-          {features.slice(1).map((f, i) => (
+          {features.map((f, i) => (
             <motion.div
               key={f.label}
               initial={{ opacity: 0, y: 16 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.4, delay: 0.08 + i * 0.06 }}
-              className="rounded-xl p-6 group transition-all"
-              style={{
-                background: "hsl(var(--card))",
-                border: "1px solid hsl(var(--border))",
-                boxShadow: "0 1px 4px hsl(222 62% 11% / 0.05)",
-              }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.transform = "translateY(-2px)"; (e.currentTarget as HTMLDivElement).style.boxShadow = "0 8px 24px hsl(222 62% 11% / 0.10)"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.transform = ""; (e.currentTarget as HTMLDivElement).style.boxShadow = "0 1px 4px hsl(222 62% 11% / 0.05)"; }}
+              onMouseMove={onMove}
+              className={`spotlight hover-lift rounded-2xl border border-border bg-card p-6 ${f.span ?? ""}`}
             >
-              <div className="h-9 w-9 rounded-md grid place-items-center mb-4" style={{ background: "hsl(222 62% 11%)" }}>
-                <f.icon className="h-4.5 w-4.5 text-white" />
+              <div className="h-9 w-9 rounded-lg grid place-items-center mb-4 border border-border bg-secondary">
+                <f.icon className="h-4 w-4 text-primary" />
               </div>
-              <div className="font-semibold text-foreground mb-1.5">{f.label}</div>
+              <div className="font-semibold mb-1.5">{f.label}</div>
               <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
             </motion.div>
           ))}
@@ -815,67 +692,52 @@ function FeaturesSection() {
   );
 }
 
-// ── Testimonials ────────────────────────────────────────────────────────
+// ── Testimonials (marquee) ──────────────────────────────────────────────
 function Testimonials() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const loop = [...TESTIMONIALS, ...TESTIMONIALS, ...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
-    <section ref={ref} style={{ background: "hsl(222 62% 11%)", color: "hsl(220 18% 94%)", borderTop: "1px solid hsl(222 36% 20%)" }}>
-      <div className="relative overflow-hidden">
-        <BlueprintGrid />
-        <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="mb-14"
-          >
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "hsl(16 76% 60%)" }}>Social proof</div>
-            <h2
-              className="font-display font-semibold tracking-tight"
-              style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)", lineHeight: 1.08, letterSpacing: "-0.02em" }}
+    <section ref={ref} className="border-t border-border bg-muted/40 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-28">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
+          <SectionHead eyebrow="Social proof" className="mb-14">Loved by teams that ship.</SectionHead>
+        </motion.div>
+      </div>
+      <div
+        className="pb-28 overflow-hidden"
+        style={{
+          WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+          maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+        }}
+      >
+        <div className="flex w-max gap-4 animate-marquee" style={{ animationDuration: "60s" }}>
+          {loop.map((t, i) => (
+            <figure
+              key={i}
+              aria-hidden={i >= TESTIMONIALS.length ? true : undefined}
+              className="w-[320px] sm:w-[380px] shrink-0 rounded-2xl border border-border bg-card p-7 flex flex-col justify-between"
             >
-              Loved by teams that ship.
-            </h2>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-5">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.div
-                key={t.name}
-                initial={{ opacity: 0, y: 24 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.45, delay: i * 0.1 }}
-                className="rounded-xl p-7 flex flex-col justify-between"
-                style={{ background: "hsl(222 50% 14%)", border: "1px solid hsl(222 36% 22%)" }}
-              >
+              <div>
+                <div className="flex items-center gap-1 mb-5">
+                  {Array.from({ length: 5 }).map((_, s) => (
+                    <Star key={s} className="h-3.5 w-3.5 text-warning" fill="currentColor" />
+                  ))}
+                </div>
+                <blockquote className="text-sm leading-relaxed text-foreground/80">{t.quote}</blockquote>
+              </div>
+              <figcaption className="flex items-center gap-3 mt-7 pt-5 border-t border-border">
+                <div className="h-9 w-9 rounded-full grid place-items-center text-xs font-bold text-white flex-shrink-0" style={{ background: "var(--gradient-primary)" }}>
+                  {t.avatar}
+                </div>
                 <div>
-                  {/* Stars */}
-                  <div className="flex items-center gap-1 mb-5">
-                    {Array.from({ length: 5 }).map((_, s) => (
-                      <Star key={s} className="h-3.5 w-3.5" fill="hsl(36 90% 52%)" style={{ color: "hsl(36 90% 52%)" }} />
-                    ))}
-                  </div>
-                  {/* Big quote mark */}
-                  <div className="font-display text-5xl leading-none mb-4 select-none" style={{ color: "hsl(16 76% 52% / 0.4)" }}>"</div>
-                  <p className="text-sm leading-relaxed" style={{ color: "hsl(220 14% 76%)" }}>{t.quote}</p>
+                  <div className="text-sm font-semibold">{t.name}</div>
+                  <div className="text-xs text-muted-foreground">{t.role}</div>
                 </div>
-                <div className="flex items-center gap-3 mt-7 pt-5" style={{ borderTop: "1px solid hsl(222 36% 20%)" }}>
-                  <div
-                    className="h-9 w-9 rounded-full grid place-items-center text-xs font-bold text-white flex-shrink-0"
-                    style={{ background: "hsl(16 76% 52%)" }}
-                  >
-                    {t.avatar}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold">{t.name}</div>
-                    <div className="text-xs" style={{ color: "hsl(220 14% 48%)" }}>{t.role}</div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
@@ -889,38 +751,22 @@ function FAQ() {
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section id="faq" ref={ref} style={{ borderTop: "1px solid hsl(var(--border))" }}>
+    <section id="faq" ref={ref} className="border-t border-border bg-background">
       <div className="max-w-3xl mx-auto px-4 md:px-8 py-28">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
-        >
-          <div className="text-[10px] font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "hsl(16 76% 52%)" }}>FAQ</div>
-          <h2
-            className="font-display font-semibold tracking-tight"
-            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.1, letterSpacing: "-0.02em" }}
-          >
-            Questions? Answered.
-          </h2>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
+          <SectionHead eyebrow="FAQ">Questions? Answered.</SectionHead>
         </motion.div>
 
-        <div className="rounded-xl overflow-hidden" style={{ border: "1px solid hsl(var(--border))" }}>
+        <div className="rounded-2xl overflow-hidden border border-border bg-card divide-y divide-border">
           {FAQS.map((faq, i) => (
-            <div
-              key={i}
-              style={{ borderBottom: i < FAQS.length - 1 ? "1px solid hsl(var(--border))" : "none" }}
-            >
+            <div key={i}>
               <button
                 onClick={() => setOpenIdx(openIdx === i ? null : i)}
-                className="w-full flex items-center justify-between px-6 py-5 text-left transition-colors"
-                style={{ background: openIdx === i ? "hsl(var(--muted))" : "transparent" }}
-                onMouseEnter={(e) => { if (openIdx !== i) (e.currentTarget as HTMLButtonElement).style.background = "hsl(var(--muted))"; }}
-                onMouseLeave={(e) => { if (openIdx !== i) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+                aria-expanded={openIdx === i}
+                className={`w-full flex items-center justify-between px-6 py-5 text-left transition-colors hover:bg-muted/60 ${openIdx === i ? "bg-muted/60" : ""}`}
               >
                 <span className="font-semibold text-sm pr-8">{faq.q}</span>
-                <div className="flex-shrink-0 h-6 w-6 rounded-full grid place-items-center" style={{ background: "hsl(16 76% 52% / 0.1)", color: "hsl(16 76% 52%)" }}>
+                <div className="flex-shrink-0 h-6 w-6 rounded-full grid place-items-center bg-primary/10 text-primary">
                   {openIdx === i ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 </div>
               </button>
@@ -952,88 +798,55 @@ function FinalCTA() {
   }, [inView]);
 
   return (
-    <section ref={ref} style={{ background: "hsl(222 62% 11%)", borderTop: "1px solid hsl(222 36% 18%)" }}>
-      <div className="relative overflow-hidden">
-        <BlueprintGrid />
-        <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-32">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+    <section ref={ref} className="relative overflow-hidden border-t border-border bg-background">
+      <div className="pointer-events-none absolute inset-0 grid-bg opacity-70" />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-72 w-[800px] max-w-full glow-spot opacity-40" />
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-32">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
+            <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.05 }}>
+              Your next architecture review takes{" "}
+              <span className="gradient-text">3 minutes.</span>
+            </h2>
+            <p className="mt-6 text-base leading-relaxed max-w-md text-muted-foreground">
+              Stop scheduling design reviews. Get an honest, exhaustive opinion the moment you save the diagram.
+            </p>
+            <Link to="/signup" className="inline-block mt-9">
+              <button className="btn-glow inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
+                Get started for free <ArrowRight className="h-4 w-4" />
+              </button>
+            </Link>
+          </motion.div>
 
-            {/* Left */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.55 }}
-            >
-              <h2
-                className="font-display font-semibold tracking-tight"
-                style={{
-                  fontSize: "clamp(2.4rem, 5vw, 4rem)",
-                  lineHeight: 1.06,
-                  letterSpacing: "-0.02em",
-                  color: "hsl(220 18% 94%)",
-                }}
-              >
-                Your next architecture review takes{" "}
-                <span style={{ color: "hsl(16 76% 60%)", fontStyle: "italic" }}>3 minutes.</span>
-              </h2>
-              <p className="mt-6 text-base leading-relaxed max-w-md" style={{ color: "hsl(220 14% 56%)" }}>
-                Stop scheduling design reviews. Get an honest, exhaustive opinion the moment you save the diagram.
-              </p>
-              <Link to="/signup" className="inline-block mt-9">
-                <button
-                  className="inline-flex items-center gap-2 rounded-md px-8 py-4 text-sm font-semibold text-white transition-all"
-                  style={{ background: "hsl(16 76% 52%)", boxShadow: "0 2px 16px hsl(16 76% 52% / 0.35)" }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 28px hsl(16 76% 52% / 0.5)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 2px 16px hsl(16 76% 52% / 0.35)"; }}
-                >
-                  Get started for free <ArrowRight className="h-4 w-4" />
-                </button>
-              </Link>
-            </motion.div>
-
-            {/* Right — terminal readout */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={inView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.15 }}
-            >
-              <div
-                className="rounded-xl overflow-hidden font-mono text-sm"
-                style={{ background: "hsl(222 56% 7%)", border: "1px solid hsl(222 36% 18%)" }}
-              >
-                <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid hsl(222 36% 14%)", background: "hsl(222 58% 6%)" }}>
-                  <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(0 72% 52%)" }} />
-                  <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(36 90% 52%)" }} />
-                  <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(155 60% 38%)" }} />
-                  <span className="ml-2 text-[11px]" style={{ color: "hsl(220 14% 36%)" }}>archmind analysis complete</span>
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.6, delay: 0.15 }}>
+            <div className="moving-border">
+              <div className="moving-border-inner overflow-hidden font-mono text-sm">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted/60">
+                  <div className="h-2.5 w-2.5 rounded-full bg-danger" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-warning" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-success" />
+                  <span className="ml-2 text-[11px] text-muted-foreground">archmind analysis complete</span>
                 </div>
-                <div className="p-5 space-y-1.5 text-xs">
-                  <div style={{ color: "hsl(220 14% 40%)" }}>$ archmind analyze checkout-v3.mmd</div>
-                  <div style={{ color: "hsl(220 14% 40%)" }}>→ Parsing diagram… done</div>
-                  <div style={{ color: "hsl(220 14% 40%)" }}>→ Running 7 agents in parallel…</div>
+                <div className="p-5 space-y-1.5 text-xs overflow-x-auto">
+                  <div className="text-muted-foreground">$ archmind analyze checkout-v3.mmd</div>
+                  <div className="text-muted-foreground">→ Parsing diagram… done</div>
+                  <div className="text-muted-foreground">→ Running 7 agents in parallel…</div>
                   {AGENTS.map((a, i) => (
-                    <div key={a.key} style={{ color: i < 4 ? "hsl(155 60% 48%)" : "hsl(220 14% 36%)" }}>
+                    <div key={a.key} className={`whitespace-pre ${i < 4 ? "text-success" : "text-muted-foreground"}`}>
                       {i < 4 ? "✓" : "○"} {a.name.padEnd(28)} {i < 4 ? `${AGENT_SCORES[i]}/100` : ""}
                     </div>
                   ))}
-                  <div className="pt-2" style={{ color: "hsl(220 14% 40%)", borderTop: "1px solid hsl(222 36% 16%)" }}>
-                    ──────────────────────────────
-                  </div>
+                  <div className="pt-2 border-t border-border text-muted-foreground overflow-hidden">──────────────────────────────</div>
                   <div className="flex items-center gap-3">
-                    <span style={{ color: "hsl(220 14% 40%)" }}>Overall score:</span>
-                    <span
-                      className="font-semibold text-base tabular-nums"
-                      style={{ color: "hsl(155 60% 50%)" }}
-                    >
-                      {score}/100
-                    </span>
+                    <span className="text-muted-foreground">Overall score:</span>
+                    <span className="font-semibold text-base tabular-nums text-success">{score}/100</span>
                   </div>
-                  <div style={{ color: "hsl(36 90% 52%)" }}>→ 3 critical findings need attention</div>
-                  <div style={{ color: "hsl(220 14% 40%)" }}>→ Report ready at /analyses/xyz</div>
+                  <div className="text-warning">→ 3 critical findings need attention</div>
+                  <div className="text-muted-foreground">→ Report ready at /analyses/xyz</div>
                 </div>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -1043,11 +856,11 @@ function FinalCTA() {
 // ── Footer ──────────────────────────────────────────────────────────────
 function SiteFooter() {
   return (
-    <footer style={{ background: "hsl(222 65% 9%)", color: "hsl(220 14% 52%)", borderTop: "1px solid hsl(222 36% 16%)" }}>
+    <footer className="border-t border-border bg-background text-muted-foreground">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-14 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2">
           <div className="mb-3"><Logo /></div>
-          <p className="text-sm leading-relaxed max-w-xs" style={{ color: "hsl(220 14% 44%)" }}>
+          <p className="text-sm leading-relaxed max-w-xs">
             AI-powered architecture intelligence for engineering teams who care about quality.
           </p>
           <div className="mt-5 flex gap-1">
@@ -1061,10 +874,7 @@ function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={s.label}
-                className="h-8 w-8 rounded-md grid place-items-center transition-colors"
-                style={{ color: "hsl(220 14% 44%)" }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "white"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "hsl(220 14% 44%)"; }}
+                className="h-8 w-8 rounded-md grid place-items-center transition-colors hover:text-foreground hover:bg-muted"
               >
                 <s.icon className="h-4 w-4" />
               </a>
@@ -1092,8 +902,8 @@ function SiteFooter() {
         ]} />
       </div>
 
-      <div style={{ borderTop: "1px solid hsl(222 36% 14%)" }}>
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs" style={{ color: "hsl(220 14% 34%)" }}>
+      <div className="border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
           <span>© 2026 ArchMind AI, Inc.</span>
           <span>Made for engineers who hate bad diagrams.</span>
         </div>
@@ -1104,28 +914,17 @@ function SiteFooter() {
 
 type FooterLink = { label: string; href?: string; to?: string; external?: boolean };
 function FooterCol({ title, links }: { title: string; links: FooterLink[] }) {
+  const cls = "transition-colors hover:text-foreground";
   return (
     <div>
-      <div className="text-sm font-semibold mb-4" style={{ color: "hsl(220 18% 68%)" }}>{title}</div>
+      <div className="text-sm font-semibold mb-4 text-foreground">{title}</div>
       <ul className="space-y-2.5 text-sm">
         {links.map((l) => (
           <li key={l.label}>
             {l.to ? (
-              <Link to={l.to}
-                className="transition-colors"
-                style={{ color: "hsl(220 14% 44%)" }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "white"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "hsl(220 14% 44%)"; }}
-              >{l.label}</Link>
+              <Link to={l.to} className={cls}>{l.label}</Link>
             ) : (
-              <a href={l.href}
-                className="transition-colors"
-                style={{ color: "hsl(220 14% 44%)" }}
-                target={l.external ? "_blank" : undefined}
-                rel={l.external ? "noreferrer" : undefined}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "white"; }}
-                onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "hsl(220 14% 44%)"; }}
-              >{l.label}</a>
+              <a href={l.href} className={cls} target={l.external ? "_blank" : undefined} rel={l.external ? "noreferrer" : undefined}>{l.label}</a>
             )}
           </li>
         ))}

@@ -20,17 +20,17 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto">
+    <div className="relative p-6 md:p-8 max-w-7xl mx-auto"><div className="pointer-events-none absolute -top-24 right-10 h-64 w-[600px] max-w-full glow-spot opacity-60" />
       <PageHeader
         title="Dashboard"
         description="A snapshot of your team's architecture health."
         actions={
           <Link to="/upload">
             <button
-              className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-              style={{ background: "hsl(16 76% 52%)", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
-              onMouseEnter={(e) => { const el = e.currentTarget; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
-              onMouseLeave={(e) => { const el = e.currentTarget; el.style.transform = ""; el.style.boxShadow = ""; }}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all"
+              style={{ background: "linear-gradient(180deg, hsl(14 100% 64%), hsl(14 100% 54%))", boxShadow: "0 0 0 1px hsl(0 0% 100% / 0.18) inset, 0 10px 30px hsl(var(--primary) / 0.3)", transition: "transform 0.15s ease, box-shadow 0.15s ease" }}
+              onMouseEnter={(e) => { const el = e.currentTarget; el.style.transform = "translateY(-1px)"; el.style.boxShadow = "0 0 0 1px hsl(0 0% 100% / 0.2) inset, 0 14px 40px hsl(var(--primary) / 0.45)"; }}
+              onMouseLeave={(e) => { const el = e.currentTarget; el.style.transform = ""; el.style.boxShadow = "0 0 0 1px hsl(0 0% 100% / 0.18) inset, 0 10px 30px hsl(var(--primary) / 0.3)"; }}
             >
               <Plus className="h-4 w-4" /> New analysis
             </button>
@@ -52,7 +52,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
-        <div className="lg:col-span-2 rounded-xl border border-border bg-card">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-card">
           <div className="flex items-center justify-between p-5 border-b border-border">
             <div>
               <h3 className="font-display font-semibold">Recent analyses</h3>
@@ -87,7 +87,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <h3 className="font-display font-semibold">Score breakdown</h3>
           <p className="text-xs text-muted-foreground mb-4">Across all ready analyses</p>
           <div className="space-y-3">
@@ -103,7 +103,7 @@ export default function Dashboard() {
                     <span className={scoreColor(avg)}>{avg}</span>
                   </div>
                   <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "hsl(var(--border))" }}>
-                    <div className="h-full rounded-full" style={{ width: `${avg}%`, background: "hsl(16 76% 52%)" }} />
+                    <div className="h-full rounded-full" style={{ width: `${avg}%`, background: "var(--gradient-primary)" }} />
                   </div>
                 </div>
               );
@@ -119,12 +119,21 @@ function StatCard({ icon: Icon, label, value, change, tone }: {
   icon: React.ComponentType<{ className?: string }>; label: string; value: string; change?: string; tone?: "success" | "danger";
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div
+      className={`spotlight hover-lift rounded-2xl border bg-card p-5 ${tone === "danger" ? "border-danger/30" : "border-border"}`}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+    >
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <Icon className={`h-4 w-4 ${tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-primary"}`} />
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className={`grid h-7 w-7 place-items-center rounded-lg border border-border bg-foreground/[0.03] ${tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-primary"}`}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
       </div>
-      <div className="mt-3 font-display text-3xl font-semibold tracking-tight">{value}</div>
+      <div className={`mt-3 text-4xl font-bold tracking-tight ${tone === "danger" ? "text-danger" : ""}`}>{value}</div>
       {change && <div className="mt-1 text-xs text-muted-foreground">{change}</div>}
     </div>
   );

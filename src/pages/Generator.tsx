@@ -88,7 +88,7 @@ export default function Generator() {
           <div className="flex items-center gap-2 mb-4">
             <div
               className="h-9 w-9 rounded-lg grid place-items-center"
-              style={{ background: "hsl(222 62% 11%)" }}
+              style={{ background: "linear-gradient(135deg, hsl(14 100% 62%), hsl(32 100% 55%))" }}
             >
               <Sparkles className="h-5 w-5 text-white" />
             </div>
@@ -125,7 +125,7 @@ export default function Generator() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="mt-5 rounded-xl border border-border bg-card p-5"
+        className="mt-5 rounded-2xl border border-border bg-card p-5"
       >
         <div className="flex items-center gap-2 mb-4">
           <Layers className="h-4 w-4 text-primary" />
@@ -175,7 +175,7 @@ export default function Generator() {
           size="lg"
           disabled={prompt.trim().length < 10 || generateMutation.isPending}
           onClick={() => generateMutation.mutate()}
-          className="text-white" style={{ background: "hsl(16 76% 52%)" }}
+          className="btn-glow text-white border-0"
         >
           {generateMutation.isPending ? (
             <>

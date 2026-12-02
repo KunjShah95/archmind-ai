@@ -67,7 +67,7 @@ export function NotificationBell() {
         <Button size="icon" variant="ghost" className="h-9 w-9 relative" aria-label="Notifications">
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-primary text-[9px] font-semibold text-primary-foreground grid place-items-center">
+            <span className="absolute top-1 right-1 shadow-[0_0_10px_hsl(var(--primary)/0.6)] min-w-[15px] h-[15px] px-1 rounded-full bg-primary text-[9px] font-semibold text-primary-foreground grid place-items-center">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -75,14 +75,15 @@ export function NotificationBell() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between">
-          <span>Notifications</span>
+          <span className="section-label">Notifications</span>
           {unreadCount > 0 && (
             <span className="text-xs font-normal text-muted-foreground">{unreadCount} new</span>
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.length === 0 && (
-          <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 px-2 py-8 text-center text-sm text-muted-foreground">
+            <Bell className="h-5 w-5" />
             No notifications yet.
           </div>
         )}
@@ -91,7 +92,7 @@ export function NotificationBell() {
           return (
             <DropdownMenuItem
               key={a.id}
-              className="gap-2 items-start py-2"
+              className="gap-2 items-start py-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => navigate(`/analyses/${a.id}`)}
             >
               <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${a.status === "analyzing" ? "animate-spin" : ""}`} />

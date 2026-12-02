@@ -20,7 +20,7 @@ function severityBadge(s: string) {
 export function MediatorReport({ report }: { report: MediatorReportType }) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4 p-4 rounded-lg border bg-background/40">
+      <div className="flex items-center gap-4 p-4 rounded-2xl border border-border bg-card">
         <ScoreRing value={report.final_score} size={72} label="Consolidated" />
         <div>
           <h3 className="font-display font-semibold text-sm">Consolidated Architecture Score</h3>
@@ -31,14 +31,14 @@ export function MediatorReport({ report }: { report: MediatorReportType }) {
       </div>
 
       <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+        <h4 className="section-label mb-3">
           Per-Agent Scores
         </h4>
         <div className="grid grid-cols-4 gap-2">
           {AGENTS.map((agent) => {
             const score = report.score_by_agent[agent.key] ?? 0;
             return (
-              <div key={agent.key} className="flex flex-col items-center gap-1 p-2 rounded-lg border bg-card">
+              <div key={agent.key} className="flex flex-col items-center gap-1 p-2 rounded-xl border border-border bg-card hover-lift">
                 <ScoreRing value={score} size={40} />
                 <span className="text-[10px] text-muted-foreground truncate w-full text-center leading-tight">
                   {agent.name.replace(" Agent", "")}
@@ -51,15 +51,15 @@ export function MediatorReport({ report }: { report: MediatorReportType }) {
 
       {report.consolidated_findings.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+          <h4 className="section-label mb-3">
             Consolidated Findings
           </h4>
           <div className="space-y-3">
             {report.consolidated_findings.map((f, i) => (
-              <Card key={i}>
+              <Card key={i} className="rounded-2xl">
                 <CardContent className="p-3 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${severityBadge(f.severity).color}`}>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border border-border ${severityBadge(f.severity).color}`}>
                       <AlertTriangle className="h-3 w-3 inline mr-0.5 -mt-0.5" />
                       {severityBadge(f.severity).label}
                     </span>
@@ -118,12 +118,12 @@ export function MediatorReport({ report }: { report: MediatorReportType }) {
 
       {report.top_tensions.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+          <h4 className="section-label mb-3">
             Top Tensions
           </h4>
           <div className="space-y-2">
             {report.top_tensions.map((t, i) => (
-              <Card key={i}>
+              <Card key={i} className="rounded-2xl">
                 <CardContent className="p-3 space-y-1.5">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <AlertTriangle className="h-3.5 w-3.5 text-warning" />

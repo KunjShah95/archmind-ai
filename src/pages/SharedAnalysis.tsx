@@ -43,7 +43,7 @@ export default function SharedAnalysis() {
 
         {isError && (
           <div className="flex flex-col items-center justify-center h-64 gap-4 text-center">
-            <AlertTriangle className="h-10 w-10 text-yellow-500" />
+            <AlertTriangle className="h-10 w-10 text-yellow-600 dark:text-yellow-500" />
             <div>
               <h2 className="font-display font-semibold text-lg">Link not found or expired</h2>
               <p className="text-sm text-muted-foreground mt-1">This share link may have been revoked or doesn't exist.</p>
@@ -75,8 +75,8 @@ export default function SharedAnalysis() {
               {AGENTS.map((agent) => {
                 const score = analysis.scores[agent.key] ?? 0;
                 return (
-                  <div key={agent.key} className="rounded-xl border border-border bg-card p-4 flex flex-col items-center gap-2">
-                    <ScoreRing score={score} size={56} stroke={5} />
+                  <div key={agent.key} className="rounded-2xl border border-border bg-card p-4 flex flex-col items-center gap-2">
+                    <ScoreRing value={score} size={56} />
                     <div className="text-xs text-center text-muted-foreground">{agent.name}</div>
                   </div>
                 );
@@ -84,7 +84,7 @@ export default function SharedAnalysis() {
             </div>
 
             {analysis.findings && analysis.findings.length > 0 && (
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="rounded-2xl border border-border bg-card overflow-hidden">
                 <div className="p-4 border-b border-border">
                   <h2 className="font-display font-semibold">Findings</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">{analysis.findings.length} issues identified</p>
@@ -108,14 +108,13 @@ export default function SharedAnalysis() {
               </div>
             )}
 
-            <div className="rounded-xl border border-border bg-gradient-to-br from-primary/5 to-transparent p-6 text-center space-y-3">
+            <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-transparent p-6 text-center space-y-3">
               <h3 className="font-display font-semibold">Want to analyze your own architecture?</h3>
               <p className="text-sm text-muted-foreground">Sign up free and get 10 analyses per month.</p>
               <a
                 href="/signup"
-                className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-                style={{ background: "hsl(16 76% 52%)" }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.35)"; }}
+                className="inline-flex items-center gap-1.5 btn-glow rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all"
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.35)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
               >
                 Start for free

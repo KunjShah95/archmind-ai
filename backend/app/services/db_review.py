@@ -36,7 +36,7 @@ def _build_db_prompt(content: str) -> str:
 
 def review_database_llm(content: str) -> Dict[str, Any] | None:
     prompt = _build_db_prompt(content)
-    result = llm_complete(_DB_REVIEW_SYSTEM, prompt)
+    result = llm_complete(_DB_REVIEW_SYSTEM, prompt, task="db_review")
     if not result:
         return None
     return _extract_json(result)

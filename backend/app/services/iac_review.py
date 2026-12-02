@@ -38,7 +38,7 @@ def _build_iac_prompt(code_type: str, content: str) -> str:
 
 def review_iac_llm(code_type: str, content: str) -> Dict[str, Any] | None:
     prompt = _build_iac_prompt(code_type, content)
-    result = llm_complete(_IAC_SYSTEM, prompt)
+    result = llm_complete(_IAC_SYSTEM, prompt, task="iac_review")
     if not result:
         return None
     return _extract_json(result)

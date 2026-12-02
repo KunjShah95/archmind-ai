@@ -63,10 +63,10 @@ export default function FailureSimulator() {
 
   const getSeverityBadge = (severity: string) => {
     const styles: Record<string, string> = {
-      critical: "bg-red-500/10 text-red-400 border border-red-500/20",
-      high: "bg-orange-500/10 text-orange-400 border border-orange-500/20",
-      medium: "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20",
-      low: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
+      critical: "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20",
+      high: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20",
+      medium: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20",
+      low: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
     };
     return styles[severity] || styles.medium;
   };
@@ -80,7 +80,7 @@ export default function FailureSimulator() {
         description="Trigger architectural failures locally. Simulate database crashes, cache wipeouts, or regional network dropouts to discover cascade pathways."
       />
 
-      <div className="rounded-xl border border-border bg-card p-6 gap-6 grid md:grid-cols-2 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 gap-6 grid md:grid-cols-2 shadow-sm">
         {/* Step 1: Select Architecture */}
         <div className="space-y-4">
           <div className="space-y-2">
@@ -124,14 +124,14 @@ export default function FailureSimulator() {
                       }}
                       className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs text-left transition ${
                         isTarget
-                          ? "border-red-500 bg-red-500/10 text-red-400 font-bold"
+                          ? "border-red-500 bg-red-500/10 text-red-600 dark:text-red-400 font-bold"
                           : isBlastNode
-                          ? "border-orange-500/40 bg-orange-500/5 text-orange-400"
+                          ? "border-orange-500/40 bg-orange-500/5 text-orange-600 dark:text-orange-400"
                           : "border-border bg-background hover:border-red-500/40"
                       }`}
                     >
                       <span className="truncate">{node.data.label}</span>
-                      {isTarget && <Flame className="h-3.5 w-3.5 text-red-500 animate-pulse" />}
+                      {isTarget && <Flame className="h-3.5 w-3.5 text-red-600 dark:text-red-500 animate-pulse" />}
                     </button>
                   );
                 })}
@@ -144,7 +144,7 @@ export default function FailureSimulator() {
         <div className="flex flex-col justify-between p-4 border border-dashed border-border rounded-lg bg-muted/10">
           <div className="space-y-2">
             <h4 className="text-sm font-semibold flex items-center gap-1.5">
-              <AlertOctagon className="h-4 w-4 text-red-500" />
+              <AlertOctagon className="h-4 w-4 text-red-600 dark:text-red-500" />
               Failure Injection Panel
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -156,7 +156,7 @@ export default function FailureSimulator() {
             variant="destructive"
             onClick={handleSimulate}
             disabled={!selectedId || !targetNodeId || simulateMutation.isPending}
-            className="w-full mt-4 bg-red-600 hover:bg-red-700 text-white font-bold"
+            className="w-full mt-4 bg-[hsl(var(--danger))] hover:bg-[hsl(var(--danger))]/90 text-white font-bold"
           >
             {simulateMutation.isPending ? (
               <>
@@ -177,7 +177,7 @@ export default function FailureSimulator() {
         <div className="grid md:grid-cols-3 gap-6">
           {/* Incident Overview */}
           <div className="md:col-span-2 space-y-6">
-            <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-display font-semibold text-lg">
@@ -203,7 +203,7 @@ export default function FailureSimulator() {
               {/* Cascade Path */}
               {chaosResult.cascading_failures.length > 0 ? (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  <h4 className="section-label">
                     Downstream Cascade Chain
                   </h4>
                   <div className="space-y-2">
@@ -216,7 +216,7 @@ export default function FailureSimulator() {
                           key={idx}
                           className="flex items-start gap-2.5 p-3 rounded-lg border border-border/60 bg-muted/20"
                         >
-                          <span className="text-xs text-red-400 font-mono mt-0.5">
+                          <span className="text-xs text-red-600 dark:text-red-400 font-mono mt-0.5">
                             {idx + 1}.
                           </span>
                           <div>
@@ -231,7 +231,7 @@ export default function FailureSimulator() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/10 bg-emerald-500/5 text-emerald-400 text-sm">
+                <div className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/10 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-sm">
                   <CheckCircle className="h-4 w-4" />
                   No secondary cascading failures detected! Failure is properly contained.
                 </div>
@@ -241,7 +241,7 @@ export default function FailureSimulator() {
 
           {/* SRE Mitigation Panel */}
           <div className="space-y-6">
-            <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Clock className="h-4.5 w-4.5 text-primary" />
                 <h4 className="font-display font-semibold">Incident Recovery</h4>
@@ -252,7 +252,7 @@ export default function FailureSimulator() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
               <h4 className="font-display font-semibold text-sm">Mitigation & Hardening</h4>
               <ul className="space-y-2.5 text-xs text-muted-foreground">
                 {chaosResult.mitigation_strategies.map((strat, i) => (

@@ -60,7 +60,7 @@ const FAQS = [
 
 export default function Pricing() {
   return (
-    <div className="min-h-screen bg-background" style={{ fontFamily: "'Manrope', sans-serif" }}>
+    <div className="min-h-screen bg-background" style={{ fontFamily: "'Inter', sans-serif" }}>
       <SeoMeta
         title="ArchMind AI – Simple, Predictable Pricing"
         description="Start free. Upgrade when your team is ready. Hobby tier: $0. Team tier: $49/user/mo. No hidden fees."
@@ -83,11 +83,11 @@ export default function Pricing() {
             <Link to="/signup">
               <button
                 className="rounded-md px-4 py-2 text-sm font-semibold text-white transition-all"
-                style={{ background: "hsl(16 76% 52%)" }}
+                style={{ background: "hsl(var(--primary))" }}
                 onMouseEnter={(e) => {
                   const el = e.currentTarget;
                   el.style.transform = "translateY(-1px)";
-                  el.style.boxShadow = "0 4px 14px hsl(16 76% 52% / 0.4)";
+                  el.style.boxShadow = "0 4px 14px hsl(var(--primary) / 0.4)";
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget;
@@ -111,7 +111,7 @@ export default function Pricing() {
         >
           <div className="section-label mb-4">Pricing</div>
           <h1
-            className="font-display font-semibold tracking-tight"
+            className="font-display font-bold tracking-tight"
             style={{ fontSize: "clamp(2.2rem, 4vw, 3.5rem)", lineHeight: 1.1 }}
           >
             Simple, predictable pricing.
@@ -129,25 +129,25 @@ export default function Pricing() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: i * 0.1 }}
-              className="relative flex flex-col rounded-xl"
+              className="relative flex flex-col rounded-2xl hover-lift"
               style={
                 t.featured
                   ? {
-                      background: "hsl(222 62% 11%)",
-                      border: "1px solid hsl(222 36% 20%)",
-                      boxShadow: "0 12px 40px hsl(222 62% 11% / 0.25), 0 2px 8px hsl(222 62% 11% / 0.15)",
+                      background: "linear-gradient(180deg, hsl(var(--primary) / 0.10), hsl(var(--card)) 45%)",
+                      border: "1px solid hsl(var(--primary) / 0.55)",
+                      boxShadow: "0 0 0 4px hsl(var(--primary) / 0.06), 0 24px 80px hsl(var(--primary) / 0.22)",
                     }
                   : {
                       background: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
-                      boxShadow: "0 1px 3px hsl(222 62% 11% / 0.06), 0 4px 14px hsl(222 62% 11% / 0.04)",
+                      boxShadow: "var(--shadow-card)",
                     }
               }
             >
               {t.featured && (
                 <div
                   className="absolute -top-3 left-6 text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full"
-                  style={{ background: "hsl(16 76% 52%)", color: "white" }}
+                  style={{ background: "var(--gradient-primary)", color: "white" }}
                 >
                   Most popular
                 </div>
@@ -157,7 +157,7 @@ export default function Pricing() {
                 {/* Plan name */}
                 <div
                   className="text-sm font-bold uppercase tracking-widest mb-5"
-                  style={{ color: t.featured ? "hsl(16 76% 60%)" : "hsl(220 14% 52%)" }}
+                  style={{ color: t.featured ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
                 >
                   {t.name}
                 </div>
@@ -169,7 +169,7 @@ export default function Pricing() {
                     style={{
                       fontSize: "2.8rem",
                       lineHeight: 1,
-                      color: t.featured ? "hsl(220 18% 96%)" : "hsl(var(--foreground))",
+                      color: t.featured ? "hsl(var(--foreground))" : "hsl(var(--foreground))",
                     }}
                   >
                     {t.price}
@@ -177,7 +177,7 @@ export default function Pricing() {
                   {t.period && (
                     <span
                       className="text-sm"
-                      style={{ color: t.featured ? "hsl(220 14% 56%)" : "hsl(220 14% 56%)" }}
+                      style={{ color: t.featured ? "hsl(var(--muted-foreground))" : "hsl(var(--muted-foreground))" }}
                     >
                       {t.period}
                     </span>
@@ -186,7 +186,7 @@ export default function Pricing() {
 
                 <p
                   className="text-sm mb-7"
-                  style={{ color: t.featured ? "hsl(220 14% 60%)" : "hsl(220 14% 48%)" }}
+                  style={{ color: "hsl(var(--muted-foreground))" }}
                 >
                   {t.description}
                 </p>
@@ -197,9 +197,9 @@ export default function Pricing() {
                     <li key={f} className="flex items-start gap-2.5">
                       <Check
                         className="h-4 w-4 mt-0.5 shrink-0"
-                        style={{ color: t.featured ? "hsl(155 55% 52%)" : "hsl(155 60% 38%)" }}
+                        style={{ color: "hsl(var(--success))" }}
                       />
-                      <span style={{ color: t.featured ? "hsl(220 18% 84%)" : "hsl(var(--foreground))" }}>
+                      <span style={{ color: "hsl(var(--foreground))" }}>
                         {f}
                       </span>
                     </li>
@@ -213,7 +213,7 @@ export default function Pricing() {
                     style={
                       t.featured
                         ? {
-                            background: "hsl(16 76% 52%)",
+                            background: "hsl(var(--primary))",
                             color: "white",
                           }
                         : {
@@ -226,8 +226,8 @@ export default function Pricing() {
                       const el = e.currentTarget;
                       el.style.transform = "translateY(-1px)";
                       el.style.boxShadow = t.featured
-                        ? "0 4px 14px hsl(16 76% 52% / 0.4)"
-                        : "0 2px 8px hsl(222 62% 11% / 0.1)";
+                        ? "0 4px 14px hsl(var(--primary) / 0.4)"
+                        : "var(--shadow-sm)";
                     }}
                     onMouseLeave={(e) => {
                       const el = e.currentTarget;
@@ -245,7 +245,7 @@ export default function Pricing() {
       </section>
 
       {/* FAQ strip */}
-      <section style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--muted))" }}>
+      <section style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--muted) / 0.4)" }}>
         <div className="container py-16 max-w-3xl">
           <h2
             className="font-display font-semibold mb-10 text-center"
@@ -273,7 +273,7 @@ export default function Pricing() {
             <a
               href="mailto:sales@archmind.ai"
               className="font-medium transition-colors"
-              style={{ color: "hsl(16 76% 52%)" }}
+              style={{ color: "hsl(var(--primary))" }}
             >
               Talk to sales →
             </a>

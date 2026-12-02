@@ -64,7 +64,7 @@ def generate_architecture_llm(
 ) -> dict[str, Any] | None:
     """Try LLM-based architecture generation. Returns None if no provider answers."""
     user_prompt = _build_generation_prompt(prompt, target_users, cloud_provider, constraints)
-    result = llm_complete(_GENERATOR_SYSTEM, user_prompt)
+    result = llm_complete(_GENERATOR_SYSTEM, user_prompt, task="generator")
     if not result:
         return None
     data = _extract_json(result)

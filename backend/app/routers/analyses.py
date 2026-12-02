@@ -56,7 +56,10 @@ from app.services.executive_report import build_executive_report
 from app.services.docs_generator import build_doc
 from app.config import get_settings
 
-router = APIRouter(prefix="/api/analyses", tags=["analyses"])
+from app.services.llm_context import request_scope_dependency
+
+router = APIRouter(prefix="/api/analyses", tags=["analyses"],
+                   dependencies=[Depends(request_scope_dependency())])
 settings = get_settings()
 
 _ALLOWED_EXTENSIONS = {
@@ -236,7 +239,12 @@ def _run_pipeline_task(analysis_id: str) -> None:
     db = SessionLocal()
     logger = get_logger(analysis_id=analysis_id)
     try:
-        run_analysis_pipeline(db, analysis_id)
+        # Contextvars do not propagate into BackgroundTasks: enter the owning
+        # user's LLM scope explicitly so BYOK keys, prefs and the ledger apply.
+        from app.services.llm_context import llm_scope
+        row = db.get(Analysis, analysis_id)
+        with llm_scope(db, row.author_id if row else None, analysis_id=analysis_id):
+            run_analysis_pipeline(db, analysis_id)
     except Exception:
         logger.exception("pipeline_task_crashed")
         try:
@@ -632,12 +640,12 @@ def debate_topic(
     user: Annotated[Profile, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    """Simulate a debate between 4 agents about a design dilemma."""
+    """Simulate a debate between analysis agents (default: scalability, security, reliability, cost)."""
     a = db.get(Analysis, analysis_id)
     if not a or not _user_can_access(db, user.id, a):
         raise HTTPException(status_code=404, detail="Analysis not found")
 
-    return run_debate(body.topic, a.diagram_nodes or [])
+    return run_debate(body.topic, a.diagram_nodes or [], body.agents)
 
 
 # ── Phase 2: Architecture Benchmarks ──

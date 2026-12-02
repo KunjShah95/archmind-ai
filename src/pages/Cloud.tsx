@@ -24,9 +24,9 @@ import type {
 } from "@/lib/api";
 
 const CLOUD_PROVIDERS = [
-  { value: "aws", label: "Amazon Web Services (AWS)", color: "text-orange-400" },
-  { value: "gcp", label: "Google Cloud Platform (GCP)", color: "text-blue-400" },
-  { value: "azure", label: "Microsoft Azure", color: "text-sky-400" },
+  { value: "aws", label: "Amazon Web Services (AWS)", color: "text-orange-600 dark:text-orange-400" },
+  { value: "gcp", label: "Google Cloud Platform (GCP)", color: "text-blue-600 dark:text-blue-400" },
+  { value: "azure", label: "Microsoft Azure", color: "text-sky-600 dark:text-sky-400" },
 ];
 
 export default function LiveCloud() {
@@ -69,7 +69,7 @@ export default function LiveCloud() {
         description="Verify real cloud assets against architectural blueprints. Scan configurations to detect resource drift, missing items, and security group vulnerabilities."
       />
 
-      <div className="rounded-xl border border-border bg-card p-6 gap-6 grid md:grid-cols-2 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card p-6 gap-6 grid md:grid-cols-2 shadow-sm">
         <div className="space-y-4">
           <div className="space-y-2">
             <Label className="text-sm font-medium">1. Select Target Architecture</Label>
@@ -136,8 +136,7 @@ export default function LiveCloud() {
             type="button"
             onClick={handleScan}
             disabled={!selectedId || scanMutation.isPending}
-            className="w-full mt-4 rounded-md py-2.5 text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-all"
-            style={{ background: "hsl(16 76% 52%)" }}
+            className="w-full mt-4 btn-glow rounded-xl py-2.5 text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 transition-all"
             onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.transform = "translateY(-1px)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = ""; }}
           >
@@ -170,7 +169,7 @@ export default function LiveCloud() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* Configuration Drift Panel */}
             <div className="md:col-span-2 space-y-4">
-              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
                 <h4 className="font-display font-semibold text-sm flex items-center gap-1.5">
                   <AlertTriangle className="h-4.5 w-4.5 text-warning" />
                   Configuration Drift Detected
@@ -190,11 +189,11 @@ export default function LiveCloud() {
                           </div>
                           <div>
                             <span className="text-[10px] block text-muted-foreground uppercase font-semibold">Intended (Blueprint)</span>
-                            <span className="text-emerald-400 font-medium">{d.intended}</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">{d.intended}</span>
                           </div>
                           <div>
                             <span className="text-[10px] block text-muted-foreground uppercase font-semibold">Actual (Cloud)</span>
-                            <span className="text-red-400 font-medium">{d.actual}</span>
+                            <span className="text-red-600 dark:text-red-400 font-medium">{d.actual}</span>
                           </div>
                         </div>
                       </div>
@@ -206,9 +205,9 @@ export default function LiveCloud() {
               </div>
 
               {/* Missing Components */}
-              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
                 <h4 className="font-display font-semibold text-sm flex items-center gap-1.5">
-                  <Server className="h-4.5 w-4.5 text-red-400" />
+                  <Server className="h-4.5 w-4.5 text-red-600 dark:text-red-400" />
                   Missing Blueprint Components
                 </h4>
                 {scanResult.missing_components.length > 0 ? (
@@ -228,16 +227,16 @@ export default function LiveCloud() {
 
             {/* Cloud Security Issues */}
             <div className="space-y-4">
-              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+              <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
                 <h4 className="font-display font-semibold text-sm flex items-center gap-1.5">
-                  <ShieldAlert className="h-4.5 w-4.5 text-red-500" />
+                  <ShieldAlert className="h-4.5 w-4.5 text-red-600 dark:text-red-500" />
                   Cloud Security Risks
                 </h4>
                 {scanResult.security_issues.length > 0 ? (
                   <div className="space-y-3">
                     {scanResult.security_issues.map((si: CloudSecurityIssue, i: number) => (
                       <div key={i} className="p-3 rounded-lg border border-red-500/20 bg-red-500/5 space-y-1">
-                        <div className="flex justify-between text-xs font-bold text-red-400">
+                        <div className="flex justify-between text-xs font-bold text-red-600 dark:text-red-400">
                           <span>{si.resource_name}</span>
                           <span className="uppercase">{si.severity}</span>
                         </div>
