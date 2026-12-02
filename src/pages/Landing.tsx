@@ -276,126 +276,6 @@ function Hero() {
               ))}
             </div>
           </motion.div>
-
-          {/* Right — live analysis panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 36, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-3xl text-left"
-          >
-            <div className="moving-border" style={{ boxShadow: "0 40px 120px hsl(var(--primary) / 0.12), 0 30px 80px hsl(0 0% 0% / 0.5)" }}>
-            <div
-              className="moving-border-inner overflow-hidden"
-              style={{ background: "hsl(var(--card))" }}
-            >
-              {/* Window chrome */}
-              <div
-                className="flex items-center gap-2 px-4 py-3 select-none"
-                style={{ background: "hsl(var(--card))", borderBottom: "1px solid hsl(var(--border))" }}
-              >
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(0 72% 52%)" }} />
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(36 90% 52%)" }} />
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: "hsl(155 60% 38%)" }} />
-                <div className="ml-3 text-[11px] font-mono" style={{ color: "hsl(var(--muted-foreground))" }}>
-                  archmind.ai/analyses/checkout-v3
-                </div>
-              </div>
-
-              {/* Score header */}
-              <div
-                className="flex items-center justify-between px-5 py-4"
-                style={{ borderBottom: "1px solid hsl(var(--border))" }}
-              >
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "hsl(var(--muted-foreground))" }}>
-                    Overall Score
-                  </div>
-                  <div
-                    className="font-display font-semibold tabular-nums"
-                    style={{ fontSize: "2.8rem", lineHeight: 1, color: overallScore >= 80 ? "hsl(155 60% 50%)" : "hsl(36 90% 52%)" }}
-                  >
-                    {String(overallScore).padStart(2, "0")}
-                    <span style={{ fontSize: "1rem", color: "hsl(var(--muted-foreground))", fontWeight: 400 }}>/100</span>
-                  </div>
-                </div>
-                <div
-                  className="rounded-lg px-3 py-2 text-center"
-                  style={{ background: "hsl(var(--primary) / 0.1)", border: "1px solid hsl(var(--primary) / 0.2)" }}
-                >
-                  <div className="text-[10px] font-mono uppercase tracking-wider mb-0.5" style={{ color: "hsl(var(--primary))" }}>Agents</div>
-                  <div className="font-display font-semibold text-xl" style={{ color: "hsl(var(--primary))" }}>
-                    {agentsDone}<span style={{ fontSize: "0.7em", color: "hsl(var(--muted-foreground))" }}>/7</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Agent list */}
-              <div className="p-4 space-y-2">
-                {AGENTS.map((a, i) => {
-                  const Icon = ICONS[a.icon];
-                  const done = i < agentsDone;
-                  const score = AGENT_SCORES[i];
-                  return (
-                    <motion.div
-                      key={a.key}
-                      initial={{ opacity: 0, x: 8 }}
-                      animate={{ opacity: done || i === agentsDone ? 1 : 0.35, x: 0 }}
-                      transition={{ duration: 0.3, delay: i * 0.05 }}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2.5"
-                      style={{
-                        background: i === agentsDone && !done ? "hsl(var(--primary) / 0.08)" : "hsl(var(--card))",
-                        border: `1px solid ${i === agentsDone && !done ? "hsl(var(--primary) / 0.2)" : "hsl(var(--border))"}`,
-                        transition: "all 0.25s ease",
-                      }}
-                    >
-                      <div
-                        className="h-6 w-6 rounded flex-shrink-0 grid place-items-center"
-                        style={{ background: "hsl(var(--primary) / 0.15)" }}
-                      >
-                        {Icon && <Icon className="h-3 w-3" style={{ color: "hsl(var(--primary))" }} />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[11px] font-semibold truncate" style={{ color: "hsl(var(--foreground) / 0.85)" }}>
-                          {a.name.replace(" Agent", "")}
-                        </div>
-                      </div>
-                      <div className="flex-shrink-0 w-14 text-right">
-                        {done ? (
-                          <span
-                            className="font-mono font-semibold text-sm tabular-nums"
-                            style={{ color: score >= 80 ? "hsl(155 60% 50%)" : score >= 65 ? "hsl(36 90% 52%)" : "hsl(0 72% 56%)" }}
-                          >
-                            {score}
-                          </span>
-                        ) : i === agentsDone ? (
-                          <span className="text-[10px] font-mono" style={{ color: "hsl(var(--primary))", animation: "pulse 1.5s ease-in-out infinite" }}>
-                            running…
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-mono" style={{ color: "hsl(var(--muted-foreground))" }}>queued</span>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Mini diagram */}
-              <div className="px-4 pb-4">
-                <div
-                  className="rounded-lg overflow-hidden"
-                  style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
-                >
-                  <div className="px-3 py-2 text-[10px] font-mono uppercase tracking-wider" style={{ color: "hsl(var(--muted-foreground))", borderBottom: "1px solid hsl(var(--border))" }}>
-                    Architecture Diagram
-                  </div>
-                  <HeroDiagram />
-                </div>
-              </div>
-            </div>
-            </div>
-          </motion.div>
         </div>
       </div>
     </section>
@@ -455,15 +335,15 @@ function useSpotlight() {
   };
 }
 
-function SectionHead({ eyebrow, children, aside, className = "mb-14" }: { eyebrow: string; children: React.ReactNode; aside?: React.ReactNode; className?: string }) {
+function SectionHead({ eyebrow, children, aside, className = "mb-14", centered = false }: { eyebrow: string; children: React.ReactNode; aside?: React.ReactNode; className?: string; centered?: boolean }) {
   return (
     <div className={className}>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] mb-4 text-primary">{eyebrow}</div>
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2rem, 4.8vw, 3.5rem)", lineHeight: 1.05 }}>
+      <div className={`text-[11px] font-semibold uppercase tracking-[0.18em] mb-4 ${centered ? "text-center" : "text-primary"}`}>{eyebrow}</div>
+      <div className={`flex flex-col md:flex-row gap-6 ${centered ? "md:items-center md:justify-center" : "md:items-end md:justify-between"}`}>
+        <h2 className={`font-display font-bold tracking-tight text-balance ${centered ? "text-center mx-auto" : ""}`} style={{ fontSize: "clamp(2rem, 4.8vw, 3.5rem)", lineHeight: 1.05 }}>
           {children}
         </h2>
-        {aside && <p className="text-base max-w-sm leading-relaxed text-muted-foreground">{aside}</p>}
+        {aside && <p className={`text-base max-w-sm leading-relaxed text-muted-foreground ${centered ? "mx-auto text-center" : ""}`}>{aside}</p>}
       </div>
     </div>
   );
@@ -702,7 +582,7 @@ function Testimonials() {
     <section ref={ref} className="border-t border-border bg-muted/40 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-28">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="Social proof" className="mb-14">Loved by teams that ship.</SectionHead>
+          <SectionHead eyebrow="Social proof" className="mb-14" centered>Loved by teams that ship.</SectionHead>
         </motion.div>
       </div>
       <div
@@ -790,64 +670,25 @@ function FAQ() {
 function FinalCTA() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [started, setStarted] = useState(false);
-  const score = useCountUp(81, 1000, started);
-
-  useEffect(() => {
-    if (inView) setStarted(true);
-  }, [inView]);
-
   return (
     <section ref={ref} className="relative overflow-hidden border-t border-border bg-background">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-70" />
       <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-72 w-[800px] max-w-full glow-spot opacity-40" />
       <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-32">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
-            <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.05 }}>
-              Your next architecture review takes{" "}
-              <span className="gradient-text">3 minutes.</span>
-            </h2>
-            <p className="mt-6 text-base leading-relaxed max-w-md text-muted-foreground">
-              Stop scheduling design reviews. Get an honest, exhaustive opinion the moment you save the diagram.
-            </p>
-            <Link to="/signup" className="inline-block mt-9">
-              <button className="btn-glow inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
-                Get started for free <ArrowRight className="h-4 w-4" />
-              </button>
-            </Link>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.6, delay: 0.15 }}>
-            <div className="moving-border">
-              <div className="moving-border-inner overflow-hidden font-mono text-sm">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted/60">
-                  <div className="h-2.5 w-2.5 rounded-full bg-danger" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-warning" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-success" />
-                  <span className="ml-2 text-[11px] text-muted-foreground">archmind analysis complete</span>
-                </div>
-                <div className="p-5 space-y-1.5 text-xs overflow-x-auto">
-                  <div className="text-muted-foreground">$ archmind analyze checkout-v3.mmd</div>
-                  <div className="text-muted-foreground">→ Parsing diagram… done</div>
-                  <div className="text-muted-foreground">→ Running 7 agents in parallel…</div>
-                  {AGENTS.map((a, i) => (
-                    <div key={a.key} className={`whitespace-pre ${i < 4 ? "text-success" : "text-muted-foreground"}`}>
-                      {i < 4 ? "✓" : "○"} {a.name.padEnd(28)} {i < 4 ? `${AGENT_SCORES[i]}/100` : ""}
-                    </div>
-                  ))}
-                  <div className="pt-2 border-t border-border text-muted-foreground overflow-hidden">──────────────────────────────</div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-muted-foreground">Overall score:</span>
-                    <span className="font-semibold text-base tabular-nums text-success">{score}/100</span>
-                  </div>
-                  <div className="text-warning">→ 3 critical findings need attention</div>
-                  <div className="text-muted-foreground">→ Report ready at /analyses/xyz</div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
+          <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.05 }}>
+            Your next architecture review takes{" "}
+            <span className="gradient-text">3 minutes.</span>
+          </h2>
+          <p className="mt-6 text-base leading-relaxed max-w-md text-muted-foreground">
+            Stop scheduling design reviews. Get an honest, exhaustive opinion the moment you save the diagram.
+          </p>
+          <Link to="/signup" className="inline-block mt-9">
+            <button className="btn-glow inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
+              Get started for free <ArrowRight className="h-4 w-4" />
+            </button>
+          </Link>
+        </motion.div>
       </div>
     </section>
   );

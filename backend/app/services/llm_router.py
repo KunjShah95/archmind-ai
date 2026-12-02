@@ -6,7 +6,10 @@ only) monthly budget; it also resolves provider/model and a cost estimate.
 """
 from __future__ import annotations
 
+import json
 import os
+import time
+import urllib.request
 from dataclasses import dataclass, field
 
 TIERS = ("light", "standard", "heavy")
@@ -56,9 +59,9 @@ PROVIDER_LABELS = {
 }
 REQUIRES_BASE_URL = {"ollama", "openai-compatible"}
 
-# APPROXIMATE, EDITABLE price table: USD per 1M tokens (input, output).
-# Keyed by exact model id; unknown models fall back to PROVIDER_DEFAULT_PRICE.
-# Free / self-hosted models are 0. Update as vendors change pricing.
+# Real-time LLM pricing: USD per 1M tokens (input, output), refreshed from the
+# provider when possible. Free / self-hosted models are 0. Update as vendors
+# change pricing — live OpenRouter prices override these defaults.
 MODEL_PRICES: dict[str, tuple[float, float]] = {
     "llama-3.1-8b-instant": (0.05, 0.08),
     "llama-3.3-70b-versatile": (0.59, 0.79),
@@ -104,12 +107,72 @@ def model_for(provider: str, tier: str, overrides: dict | None = None, vision: b
     return (PROVIDER_MODELS.get(provider) or PROVIDER_MODELS["openai-compatible"])[tier]
 
 
+# Live pricing (OpenRouter) — refreshed on a short TTL so cost estimates use
+# current vendor pricing instead of stale hardcoded numbers. Falls back to the
+# curated MODEL_PRICES below whenever the provider is unreachable.
+LIVE_PRICES_TTL_SECONDS = 3600
+_live_prices: dict[str, tuple[float, float]] = {}
+_live_prices_ts: float = 0.0
+
+
+def _norm_model(model: str) -> str:
+    """Strip a provider prefix ('openai/gpt-4o' -> 'gpt-4o') so price keys line up."""
+    return model.split("/", 1)[1] if "/" in model else model
+
+
+def _live_openrouter_prices() -> dict[str, tuple[float, float]]:
+    """Fetch live USD-per-1M-token pricing from OpenRouter, cached for an hour."""
+    global _live_prices, _live_prices_ts
+    now = time.monotonic()
+    if _live_prices and (now - _live_prices_ts) < LIVE_PRICES_TTL_SECONDS:
+        return _live_prices
+    fetched: dict[str, tuple[float, float]] = {}
+    try:
+        api_key = (os.environ.get("OPENROUTER_API_KEY") or "").strip()
+        req = urllib.request.Request(
+            "https://openrouter.ai/api/v1/models",
+            headers={
+                "Accept": "application/json",
+                **({"Authorization": f"Bearer {api_key}"} if api_key else {}),
+            },
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        for m in payload.get("data") or []:
+            mid = (m.get("id") or "").strip()
+            pricing = m.get("pricing") or {}
+            try:
+                pin = float(pricing.get("prompt") or 0.0)
+                pout = float(pricing.get("completion") or 0.0)
+            except (TypeError, ValueError):
+                continue
+            if mid:
+                fetched[_norm_model(mid)] = (pin, pout)
+        _live_prices = fetched
+        _live_prices_ts = now
+    except Exception:
+        _live_prices = {}
+        _live_prices_ts = now
+    return _live_prices
+
+
 def price_for(provider: str, model: str | None) -> tuple[float, float]:
-    if model and model in MODEL_PRICES:
-        return MODEL_PRICES[model]
-    if model and (model.endswith(":free") or provider in ("ollama",)):
+    """USD per 1M tokens (input, output) for provider+model.
+
+    OpenRouter prices are fetched live (cached ~1h) so estimates use current
+    vendor pricing; other providers use the curated MODEL_PRICES table.
+    Free / self-hosted models are 0.
+    """
+    if not model:
+        return PROVIDER_DEFAULT_PRICE.get(provider, (0.0, 0.0))
+    if model.endswith(":free") or provider == "ollama":
         return (0.0, 0.0)
-    return PROVIDER_DEFAULT_PRICE.get(provider, (0.0, 0.0))
+    key = _norm_model(model)
+    prices = _live_openrouter_prices() if provider == "openrouter" else MODEL_PRICES
+    price = prices.get(key)
+    if price is None:
+        price = MODEL_PRICES.get(key, (0.0, 0.0))
+    return price
 
 
 def estimate_cost(provider: str, model: str | None, tokens_in: int, tokens_out: int) -> float:
