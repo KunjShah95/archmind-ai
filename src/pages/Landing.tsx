@@ -208,14 +208,14 @@ function Hero() {
   return (
     <section
       className="relative overflow-hidden"
-      style={{ background: "hsl(var(--background))", color: "hsl(var(--foreground))", minHeight: "92vh" }}
+      style={{ background: "hsl(var(--background))", color: "hsl(var(--foreground))" }}
     >
       <BlueprintGrid />
 
       {/* Radial coral glow — subtle */}
       <div className="absolute pointer-events-none glow-spot left-1/2 -translate-x-1/2 -top-48 w-[900px] max-w-full h-[520px]" />
 
-      <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-20 pb-24 md:pt-28 md:pb-32">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-16 pb-20">
         <div className="flex flex-col items-center gap-20 text-center">
 
           {/* Left */}
@@ -335,7 +335,7 @@ function useSpotlight() {
   };
 }
 
-function SectionHead({ eyebrow, children, aside, className = "mb-14", centered = false }: { eyebrow: string; children: React.ReactNode; aside?: React.ReactNode; className?: string; centered?: boolean }) {
+function SectionHead({ eyebrow, children, aside, className = "mb-10", centered = false }: { eyebrow: string; children: React.ReactNode; aside?: React.ReactNode; className?: string; centered?: boolean }) {
   return (
     <div className={className}>
       <div className={`text-[11px] font-semibold uppercase tracking-[0.18em] mb-4 ${centered ? "text-center" : "text-primary"}`}>{eyebrow}</div>
@@ -374,11 +374,11 @@ function AgentsSection() {
   return (
     <section id="agents" ref={ref} className="relative overflow-hidden bg-background">
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-72 w-[700px] max-w-full glow-spot opacity-30" />
-      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-28">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-20">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
           <SectionHead
             eyebrow="The intelligence layer"
-            className="mb-14"
+            className="mb-10"
             centered
             aside="Each agent is a domain expert. They run in parallel, debate findings, and synthesize a single actionable report."
           >
@@ -457,9 +457,9 @@ function HowItWorks() {
 
   return (
     <section id="workflow" ref={ref} className="border-t border-border bg-muted/40">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="How it works" className="mb-14" centered>
+          <SectionHead eyebrow="How it works" className="mb-10" centered>
             From diagram to insight.<br />Three steps.
           </SectionHead>
         </motion.div>
@@ -517,9 +517,9 @@ function FeaturesSection() {
 
   return (
     <section id="features" ref={ref} className="border-t border-border bg-background">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-28">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="Built for production" centered>
+          <SectionHead eyebrow="Built for production" className="mb-10" centered>
             Everything you need to ship better systems.
           </SectionHead>
         </motion.div>
@@ -581,13 +581,13 @@ function Testimonials() {
 
   return (
     <section ref={ref} className="border-t border-border bg-muted/40 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-28">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-          <SectionHead eyebrow="Social proof" className="mb-14" centered>Loved by teams that ship.</SectionHead>
+          <SectionHead eyebrow="Social proof" className="mb-10" centered>Loved by teams that ship.</SectionHead>
         </motion.div>
       </div>
       <div
-        className="pb-28 overflow-hidden"
+        className="pb-20 overflow-hidden"
         style={{
           WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
           maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
@@ -633,7 +633,7 @@ function FAQ() {
 
   return (
     <section id="faq" ref={ref} className="border-t border-border bg-background">
-      <div className="max-w-3xl mx-auto px-4 md:px-8 py-28">
+      <div className="max-w-3xl mx-auto px-4 md:px-8 py-20">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
           <SectionHead eyebrow="FAQ" centered>Questions? Answered.</SectionHead>
         </motion.div>
@@ -675,7 +675,7 @@ function FinalCTA() {
     <section ref={ref} className="relative overflow-hidden border-t border-border bg-background">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-70" />
       <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 h-72 w-[800px] max-w-full glow-spot opacity-40" />
-      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-32">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-24">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.55 }}>
           <h2 className="font-display font-bold tracking-tight text-balance" style={{ fontSize: "clamp(2.2rem, 5vw, 3.75rem)", lineHeight: 1.05 }}>
             Your next architecture review takes <span className="gradient-text">3 minutes.</span>
